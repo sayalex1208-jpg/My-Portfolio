@@ -29,9 +29,27 @@
 }
 
 /*
-  Name fonts are local, so the hero does not wait on Google Fonts.
-  font-display: block keeps ALEX and អេឡិច from flashing a fallback face.
+  Text fonts are local, so a language switch does not wait on Google Fonts.
+  font-display: block keeps each face from flashing a fallback and then swapping.
 */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: block;
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @font-face {
   font-family: "Rubik";
   font-style: normal;
@@ -45,7 +63,7 @@
   font-family: "Kantumruy Pro";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
   src: url("../fonts/kantumruy-pro-khmer.woff2") format("woff2");
   unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
 }
@@ -63,7 +81,7 @@
   font-family: "Kantumruy Pro";
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
   src: url("../fonts/kantumruy-pro-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -72,7 +90,7 @@
   font-family: "Kantumruy Pro";
   font-style: normal;
   font-weight: 700;
-  font-display: swap;
+  font-display: block;
   src: url("../fonts/kantumruy-pro-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -126,6 +144,7 @@ html.lang-km .nav-links,
 html.lang-km .section-label,
 html.lang-km .hero-hi,
 html.lang-km .hero-tagline,
+html.lang-km .hero-note,
 html.lang-km .hero-place,
 html.lang-km .project-card,
 html.lang-km .timeline,
@@ -179,16 +198,14 @@ a:hover {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(154, 166, 180, 0.10), transparent 34%),
+    radial-gradient(circle at 88% 36%, rgba(154, 166, 180, 0.08), transparent 32%),
+    radial-gradient(circle at 40% 100%, rgba(154, 166, 180, 0.08), transparent 30%);
 }
 
 .glow {
-  position: absolute;
-  width: min(52vw, 34rem);
-  height: min(52vw, 34rem);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(154, 166, 180, 0.18), transparent 68%);
-  filter: blur(42px);
-  opacity: 0.4;
+  display: none;
 }
 
 .starfield {
@@ -201,34 +218,70 @@ a:hover {
 .glow-a {
   top: -8rem;
   left: -6rem;
-  animation: drift-a 56s ease-in-out infinite alternate;
 }
 
 .glow-b {
   right: -8rem;
   top: 28%;
-  animation: drift-b 64s ease-in-out infinite alternate;
 }
 
 .glow-c {
   left: 30%;
   bottom: -10rem;
-  animation: drift-c 72s ease-in-out infinite alternate;
 }
 
-@keyframes drift-a {
-  from { transform: translate(0, 0); }
-  to { transform: translate(4rem, 3rem); }
+.firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: rgba(255, 248, 230, 0.9);
+  opacity: 0.75;
+  pointer-events: none;
+  animation: firefly-drift 16s ease-in-out infinite alternate, firefly-twinkle 3.4s ease-in-out infinite;
 }
 
-@keyframes drift-b {
+@keyframes firefly-drift {
   from { transform: translate(0, 0); }
-  to { transform: translate(-3.5rem, 2.5rem); }
+  to { transform: translate(var(--dx, 24px), var(--dy, -16px)); }
 }
 
-@keyframes drift-c {
-  from { transform: translate(0, 0); }
-  to { transform: translate(2.5rem, -3rem); }
+@keyframes firefly-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+
+.shooting-star {
+  position: absolute;
+  width: 68px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95));
+  pointer-events: none;
+  transform-origin: 100% 50%;
+  animation: shoot-across 0.9s linear forwards;
+}
+
+@keyframes shoot-across {
+  from {
+    transform: rotate(var(--shot-angle, 18deg)) translate(0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--shot-angle, 18deg)) translate(var(--shot-x, 180px), var(--shot-y, 90px));
+    opacity: 0;
+  }
+}
+
+.firefly {
+  animation: none;
+  opacity: 0.7;
+}
+
+html.is-hidden .firefly,
+html.is-hidden .shooting-star {
+  animation-play-state: paused;
 }
 
 .grain {
@@ -236,8 +289,10 @@ a:hover {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.2;
-  mix-blend-mode: overlay;
+  opacity: 0.18;
+  pointer-events: none;
+  background-image: url("../images/grain.png");
+  background-size: 96px 96px;
 }
 
 
@@ -254,8 +309,7 @@ main,
   position: sticky;
   top: 0;
   z-index: 20;
-  backdrop-filter: blur(10px);
-  background: rgba(11, 22, 34, 0.78);
+  background: rgba(11, 22, 34, 0.94);
   border-bottom: 1px solid rgba(138, 155, 176, 0.12);
 }
 
@@ -381,6 +435,26 @@ html.lang-km .hero-name {
 html.lang-km .name-en { display: none; }
 html.lang-km .name-km { display: inline; }
 
+/* During a drag, the page can change language while the old name stays put. */
+html.name-hold-en .name-en { display: inline; }
+html.name-hold-en .name-km { display: none; }
+html.name-hold-km .name-en { display: none; }
+html.name-hold-km .name-km { display: inline; }
+
+html.name-hold-en .hero-name {
+  font-family: var(--font-name), "Rubik Fallback", sans-serif;
+  font-size: clamp(5.2rem, 15vw, 12.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+
+html.name-hold-km .hero-name {
+  font-family: var(--font-km), sans-serif;
+  font-size: clamp(3.8rem, 11vw, 8.4rem);
+  line-height: 1.12;
+  letter-spacing: 0;
+}
+
 .name-letter {
   display: inline-block;
   margin: 0;
@@ -478,26 +552,24 @@ html.lang-km .drag-hint {
   line-height: 1.25;
 }
 
+.hero-note {
+  margin: 0 0 0.45rem;
+  max-width: 28rem;
+  color: var(--muted);
+  font-size: 1.38rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
 .hero-place {
   margin: 0;
   color: var(--muted);
   font-size: 1.2rem;
 }
 
+/* Scramble keeps the settle font. Size is locked in script so lines do not jump. */
 .is-scrambling {
-  font-family: var(--font-mono), monospace !important;
-  letter-spacing: 0;
-}
-
-/* The hero name is not part of the language scramble. */
-.hero-name,
-.hero-name .is-scrambling {
-  font-family: var(--font-name), "Rubik Fallback", sans-serif !important;
-}
-
-html.lang-km .hero-name,
-html.lang-km .hero-name .is-scrambling {
-  font-family: var(--font-km), sans-serif !important;
+  letter-spacing: inherit;
 }
 
 .name-font-warm {
@@ -517,6 +589,26 @@ html.lang-km .hero-name .is-scrambling {
 .warm-km {
   font-family: "Kantumruy Pro", sans-serif;
   font-weight: 700;
+}
+
+.warm-inter {
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+}
+
+.warm-inter-mid {
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+}
+
+.warm-km-body {
+  font-family: "Kantumruy Pro", sans-serif;
+  font-weight: 400;
+}
+
+.warm-mono {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 400;
 }
 
 /* Still-water rings that spread from the letter. */
@@ -1052,11 +1144,14 @@ html.lang-km .section-label {
   display: flex;
   width: max-content;
   animation: skill-scroll 38s linear infinite;
+  will-change: transform;
 }
 
 .skill-marquee:hover .skill-track,
-.skill-marquee.is-paused .skill-track {
-  animation-play-state: paused;
+.skill-marquee.is-paused .skill-track,
+.skill-marquee.is-held .skill-track {
+  animation: none;
+  transform: translateX(-50%);
 }
 
 .skill-row {
@@ -1175,6 +1270,14 @@ html.lang-km .contact-lead {
     font-size: clamp(4.8rem, 28vw, 7.8rem);
   }
 
+  html.name-hold-en .hero-name {
+    font-size: clamp(6.6rem, 36vw, 9.9rem);
+  }
+
+  html.name-hold-km .hero-name {
+    font-size: clamp(4.8rem, 28vw, 7.8rem);
+  }
+
   .name-wrap,
   .hero-name {
     max-width: 100%;
@@ -1240,6 +1343,11 @@ html.lang-km .contact-lead {
     font-size: 1.47rem;
   }
 
+  .hero-note {
+    font-size: 1.26rem;
+    max-width: 100%;
+  }
+
   .hero-place {
     font-size: 1.12rem;
   }
@@ -1265,7 +1373,8 @@ html.lang-km .contact-lead {
     scroll-behavior: auto;
   }
 
-  .glow,
+  .firefly,
+  .shooting-star,
   .prompt-cursor,
   .label-cursor,
   .ripple-ring,

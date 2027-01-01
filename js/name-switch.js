@@ -157,7 +157,7 @@ function switchWithRipple(letter) {
     toggleLanguage({ animate: true });
     window.setTimeout(function () {
       switching = false;
-    }, prefersReducedMotion() ? 0 : 540);
+    }, prefersReducedMotion() ? 0 : 460);
   });
 }
 

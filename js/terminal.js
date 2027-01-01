@@ -140,7 +140,7 @@ export function initTerminal() {
 
     cssW = Math.max(1, Math.round(box.width));
     cssH = Math.max(1, Math.round(box.height));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     glyphPx = currentGlyph();
     for (const key in sprites) delete sprites[key];
 
@@ -436,16 +436,51 @@ export function initTerminal() {
     }
   }
 
+  let stageVisible = true;
+
+  function stageOnScreen() {
+    const box = stage.getBoundingClientRect();
+    return box.bottom > 0 && box.top < window.innerHeight && box.width > 2;
+  }
+
   function loop(now) {
     if (!running) return;
+    if (document.hidden || !stageVisible || !stageOnScreen()) {
+      running = false;
+      return;
+    }
     drawFrame(now);
     if (running) requestAnimationFrame(loop);
   }
 
   function startLoop() {
-    if (running || prefersReducedMotion()) return;
+    if (running || prefersReducedMotion() || document.hidden || !stageOnScreen()) return;
+    stageVisible = true;
     running = true;
     requestAnimationFrame(loop);
+  }
+
+  function resumeLoop() {
+    if (document.hidden || !stageOnScreen()) return;
+    stageVisible = true;
+    if (particles.length || impacts.length) startLoop();
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      running = false;
+      return;
+    }
+    resumeLoop();
+  });
+
+  if ("IntersectionObserver" in window) {
+    const watch = new IntersectionObserver(function (entries) {
+      stageVisible = entries.some(function (entry) { return entry.isIntersecting; });
+      if (!stageVisible) running = false;
+      else resumeLoop();
+    }, { threshold: 0.01 });
+    watch.observe(stage);
   }
 
   function pointerPos(event) {

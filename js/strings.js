@@ -17,11 +17,12 @@ export const STRINGS = {
     heroHi: "Hi, I'm",
     dragHint: "drag the A",
     heroTagline: "Curious about everything. Building what I learn.",
+    heroNote: "Usually found with an iced coffee, a code editor, and too many open tabs.",
     heroPlace: "Software Engineering student in Phnom Penh.",
     aboutTitle: "about",
     aboutBody:
       "I'm a second-year Software Engineering student at CamTech University, and I'm also studying English at the Institute of Foreign Languages, Royal University of Phnom Penh. I'm curious about everything. So I learn best by building, turning whatever I'm curious about into something that works. Right now I'm diving into machine learning.",
-    aboutCoffee: "Usually found with an iced coffee, watching more than talking.",
+    aboutCoffee: "The quiet one in the room, usually watching more than talking.",
     workTitle: "work",
     project1: "A backend and simulation that monitors and controls a building.",
     project2: "A game that helps people learn the Khmer alphabet.",
@@ -63,12 +64,15 @@ export const STRINGS = {
     heroHi: "សួស្តី ខ្ញុំឈ្មោះ",
     dragHint: "អូសអក្សរ អេ",
     heroTagline: "ចង់ដឹងពីគ្រប់យ៉ាង។ សាងសង់អ្វីដែលខ្ញុំរៀន។",
+    // REVIEW: Alex should check this Khmer sentence before publishing.
+    heroNote: "ជាធម្មតា គេឃើញខ្ញុំជាមួយកាហ្វេទឹកកក កម្មវិធីសរសេរកូដ និងផ្ទាំងដែលបើកទុកច្រើនពេក។",
     heroPlace: "និស្សិតវិស្វកម្មសូហ្វវែរ នៅភ្នំពេញ។",
     aboutTitle: "អំពីខ្ញុំ",
     // REVIEW: Alex should check this Khmer sentence before publishing.
     aboutBody:
       "ខ្ញុំជានិស្សិតឆ្នាំទី២ ផ្នែកវិស្វកម្មសូហ្វវែរ នៅសាកលវិទ្យាល័យ CamTech ហើយខ្ញុំក៏កំពុងរៀនភាសាអង់គ្លេស នៅវិទ្យាស្ថានភាសាបរទេស នៃសាកលវិទ្យាល័យភូមិន្ទភ្នំពេញផងដែរ។ ខ្ញុំចង់ដឹងពីគ្រប់យ៉ាង។ ដូច្នេះខ្ញុំរៀនបានល្អបំផុតតាមរយៈការបង្កើត ដោយបម្លែងអ្វីដែលខ្ញុំចង់ដឹងឱ្យទៅជាអ្វីដែលដំណើរការបាន។ ឥឡូវនេះ ខ្ញុំកំពុងសិក្សាស៊ីជម្រៅពី machine learning។",
-    aboutCoffee: "ជាធម្មតា គេឃើញខ្ញុំជាមួយកាហ្វេទឹកកក មើលច្រើនជាងនិយាយ។",
+    // REVIEW: Alex should check this Khmer sentence before publishing.
+    aboutCoffee: "ជាអ្នកស្ងាត់ក្នុងបន្ទប់ ជាធម្មតាមើលច្រើនជាងនិយាយ។",
     workTitle: "ការងារ",
     project1: "ប្រព័ន្ធ backend និងការក្លែងធ្វើ ដែលតាមដាន និងគ្រប់គ្រងអគារ។",
     project2: "ល្បែងដែលជួយឱ្យមនុស្សរៀនអក្ខរក្រមខ្មែរ។",

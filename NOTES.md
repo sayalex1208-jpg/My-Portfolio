@@ -8,7 +8,7 @@ The blue **A** is a real `<button>`. You can drag it with a mouse or a finger, o
 
 While you drag, the letter follows the pointer with a spring. It tilts and stretches a little. If you let go too early, it springs back and the name stays the same. If the drag is long enough, the letter dissolves into small sparkles and re-forms as the other name.
 
-**ALEX** becomes **អេឡិច**. Every translatable line scrambles through random Latin and Khmer characters, then settles on the new language from top to bottom in about half a second. The big name is left out of that scramble, so it keeps Rubik or Kantumruy Pro. Those two name fonts are self-hosted in `fonts/` and preloaded. The morph waits until the next name font is ready, including when switching back to English. Drag the Khmer letter to switch back.
+**ALEX** becomes **អេឡិច**. Every translatable line scrambles in the font it will settle in: Kantumruy Pro when going to Khmer, and Inter, Rubik, or IBM Plex Mono when going to English. The random characters stay in that same script, so the font does not change mid-switch. One animation loop updates every line. The switch takes about 300ms on a phone and about 400ms on a wider screen. The big name is left out of that scramble. The text fonts are self-hosted in `fonts/` and preloaded. The scramble waits until the next language font is ready, including when switching back to English. Drag the Khmer letter to switch back.
 
 The chosen language is saved in `localStorage`, so a refresh keeps it. The page also sets `<html lang="en">` or `<html lang="km">`, which helps screen readers and tells the CSS to use the Khmer font.
 
@@ -48,7 +48,7 @@ The drawing loop uses `requestAnimationFrame`, which asks the browser to paint o
 
 The grain is an SVG noise filter laid over the whole page at low opacity. It does not catch clicks (`pointer-events: none`).
 
-The background is a quiet starry night. Stars twinkle in a few sizes. A handful of brighter ones have a soft cross-glare. The field drifts a little with the mouse and the scroll. A shooting star crosses every few seconds, and a few firefly sparkles drift slowly across the screen. Phones get fewer stars and fireflies.
+The background is a quiet starry night. Stars twinkle in a few sizes. A handful of brighter ones have a soft cross-glare. The field drifts a little with the mouse and the scroll. A shooting star crosses every few seconds, and a few firefly sparkles drift slowly across the screen. Phones get fewer stars and fireflies, and shooting stars come less often. Canvas drawing stays at a pixel ratio of 1.5 or below, and the loops pause when the tab is hidden or the canvas is off screen.
 
 Three very soft gray glows still drift behind the page, slowly enough that you mostly feel them rather than watch them.
 
@@ -61,6 +61,8 @@ The CamTech file came from camtech.edu.kh. The IFL site does not publish a stand
 ## About text
 
 The About paragraph now says Alex learns best by building. The Khmer version of that sentence is flagged in `js/strings.js` for Alex to review.
+
+The hero has a quiet line under the tagline: “Usually found with an iced coffee, a code editor, and too many open tabs.” The About coffee line is now “The quiet one in the room, usually watching more than talking.” Both Khmer versions are flagged in `js/strings.js` for Alex to review.
 
 ## Below the terminal
 

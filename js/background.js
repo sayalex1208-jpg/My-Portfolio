@@ -23,6 +23,7 @@ export function initBackground() {
 
   const ctx = canvas.getContext("2d");
   let stars = [];
+  let starLayer = null;
   let flies = [];
   let shooting = null;
   let nextShot = 0;
@@ -38,11 +39,11 @@ export function initBackground() {
   let last = 0;
 
   function starCount() {
-    return isPhone() ? 72 : 128;
+    return isPhone() ? 36 : 78;
   }
 
   function makeFlies() {
-    const count = isPhone() ? 6 : 9;
+    const count = isPhone() ? 3 : 5;
     flies = [];
     for (let i = 0; i < count; i++) {
       flies.push({
@@ -59,7 +60,7 @@ export function initBackground() {
 
   function makeStars() {
     const count = starCount();
-    const bright = isPhone() ? 4 : 7;
+    const bright = isPhone() ? 2 : 4;
     stars = [];
     makeFlies();
 
@@ -81,14 +82,32 @@ export function initBackground() {
   function resize() {
     cssW = window.innerWidth;
     cssH = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, isPhone() ? 1.5 : 2);
+    // Stars are small dots. A lower backing store keeps the full-screen canvas cheap.
+    dpr = 1;
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
     canvas.style.width = cssW + "px";
     canvas.style.height = cssH + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     makeStars();
+    paintStarLayer();
     draw(performance.now());
+  }
+
+  function paintStarLayer() {
+    starLayer = document.createElement("canvas");
+    starLayer.width = canvas.width;
+    starLayer.height = canvas.height;
+    const g = starLayer.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (let i = 0; i < stars.length; i++) {
+      const star = stars[i];
+      if (star.bright) continue;
+      g.beginPath();
+      g.fillStyle = "rgba(255, 255, 255, 0.62)";
+      g.arc(star.x * cssW, star.y * cssH, star.r, 0, Math.PI * 2);
+      g.fill();
+    }
   }
 
   function drawStar(star, now) {
@@ -108,9 +127,9 @@ export function initBackground() {
 
     if (!star.bright) return;
 
-    // Soft cross-glare on the few bigger stars.
-    const glare = 7 + star.r * 5;
-    ctx.strokeStyle = "rgba(226, 232, 240, " + (0.22 * twinkle) + ")";
+    // A short cross, drawn with strokes. No per-star gradient.
+    const glare = 6 + star.r * 4;
+    ctx.strokeStyle = "rgba(226, 232, 240, " + (0.28 * twinkle) + ")";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x - glare, y);
@@ -118,14 +137,6 @@ export function initBackground() {
     ctx.moveTo(x, y - glare);
     ctx.lineTo(x, y + glare);
     ctx.stroke();
-
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, glare * 0.7);
-    glow.addColorStop(0, "rgba(255, 255, 255, " + (0.18 * twinkle) + ")");
-    glow.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(x, y, glare * 0.7, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   function spawnShot(now) {
@@ -138,7 +149,7 @@ export function initBackground() {
       vy: Math.sin(angle) * speed,
       life: 1,
     };
-    nextShot = now + 2800 + Math.random() * 2600;
+    nextShot = now + (isPhone() ? 9000 : 5200) + Math.random() * (isPhone() ? 5000 : 3200);
   }
 
   function drawShot() {
@@ -188,12 +199,9 @@ export function initBackground() {
       if (fly.y > cssH + 8) fly.y = -8;
 
       const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.001 * fly.speed + fly.phase));
-      const glow = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, 8);
-      glow.addColorStop(0, "rgba(255, 248, 230, " + (0.55 * twinkle) + ")");
-      glow.addColorStop(1, "rgba(255, 248, 230, 0)");
-      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(fly.x, fly.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 248, 230, " + (0.16 * twinkle) + ")";
+      ctx.arc(fly.x, fly.y, 5.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
@@ -204,54 +212,76 @@ export function initBackground() {
   }
 
   function draw(now) {
-    ctx.clearRect(0, 0, cssW, cssH);
-    mouseX += (targetX - mouseX) * 0.04;
-    mouseY += (targetY - mouseY) * 0.04;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (starLayer) ctx.drawImage(starLayer, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     for (let i = 0; i < stars.length; i++) {
-      drawStar(stars[i], now);
+      if (stars[i].bright) drawStar(stars[i], now);
     }
 
-    if (!prefersReducedMotion()) {
-      drawFlies(now);
-      if (!shooting && now > nextShot) spawnShot(now);
-      drawShot();
+  }
+
+  function placeFlies() {
+    flies = [];
+    if (!starLayer || prefersReducedMotion()) return;
+    const g = starLayer.getContext("2d");
+    const count = isPhone() ? 3 : 5;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < count; i++) {
+      const x = Math.random() * starLayer.width;
+      const y = (0.08 + Math.random() * 0.78) * starLayer.height;
+      g.beginPath();
+      g.fillStyle = "rgba(255, 248, 230, 0.85)";
+      g.arc(x, y, 2.2, 0, Math.PI * 2);
+      g.fill();
+      flies.push({ x: x, y: y });
     }
   }
 
-  function loop(now) {
-    if (!running) return;
-    // Stars do not need a full 60fps redraw. Skipping a frame keeps phones light.
-    if (now - last > 32) {
-      draw(now);
-      last = now;
+  let shotTimer = 0;
+
+  function launchShot() {
+    if (prefersReducedMotion()) return;
+    if (!document.hidden) {
+      const host = canvas.parentElement;
+      if (host) {
+        const shot = document.createElement("span");
+        const angle = -30 + Math.random() * 50;
+        shot.className = "shooting-star";
+        shot.style.left = Math.round(8 + Math.random() * 70) + "%";
+        shot.style.top = Math.round(6 + Math.random() * 36) + "%";
+        shot.style.setProperty("--shot-angle", angle.toFixed(1) + "deg");
+        shot.style.setProperty("--shot-x", Math.round(140 + Math.random() * 180) + "px");
+        shot.style.setProperty("--shot-y", Math.round(70 + Math.random() * 120) + "px");
+        host.appendChild(shot);
+        shot.addEventListener("animationend", function () { shot.remove(); });
+      }
     }
-    requestAnimationFrame(loop);
+    const wait = (isPhone() ? 9000 : 5200) + Math.random() * (isPhone() ? 5000 : 3200);
+    window.clearTimeout(shotTimer);
+    shotTimer = window.setTimeout(launchShot, wait);
   }
 
   function start() {
-    if (running || prefersReducedMotion()) {
-      draw(performance.now());
-      return;
-    }
-    running = true;
-    nextShot = performance.now() + 1400 + Math.random() * 1600;
-    requestAnimationFrame(loop);
+    draw(performance.now());
+    if (prefersReducedMotion()) return;
+    window.clearTimeout(shotTimer);
+    shotTimer = window.setTimeout(launchShot, isPhone() ? 4200 : 1800);
   }
 
-  window.addEventListener("resize", resize);
-
-  window.addEventListener("pointermove", function (event) {
-    if (prefersReducedMotion() || isPhone()) return;
-    targetX = (event.clientX / window.innerWidth - 0.5) * 2;
-    targetY = (event.clientY / window.innerHeight - 0.5) * 2;
+  document.addEventListener("visibilitychange", function () {
+    document.documentElement.classList.toggle("is-hidden", document.hidden);
   });
 
-  window.addEventListener("scroll", function () {
-    if (prefersReducedMotion()) return;
-    scrollY = window.scrollY || 0;
-  }, { passive: true });
+  window.addEventListener("resize", function () {
+    resize();
+    placeFlies();
+    draw(performance.now());
+  });
 
   resize();
+  placeFlies();
   start();
 }

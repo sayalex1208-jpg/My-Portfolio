@@ -62,7 +62,7 @@ export function initNameSparkle() {
     const box = name.getBoundingClientRect();
     cssW = Math.max(1, Math.round(box.width + pad * 2));
     cssH = Math.max(1, Math.round(box.height + pad * 2));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
@@ -73,7 +73,7 @@ export function initNameSparkle() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const edges = sampleEdges();
-    const count = window.innerWidth < 700 ? 36 : 56;
+    const count = window.innerWidth < 700 ? 16 : 34;
     sparks = [];
     for (let i = 0; i < count && edges.length; i++) {
       const edge = edges[Math.floor(Math.random() * edges.length)];
@@ -121,7 +121,7 @@ export function initNameSparkle() {
 
     const pixels = g.getImageData(0, 0, mask.width, mask.height).data;
     const edges = [];
-    const step = Math.max(2, Math.round(3 * dpr));
+    const step = Math.max(2, Math.round((window.innerWidth < 700 ? 4 : 3) * dpr));
 
     for (let y = step; y < mask.height - step; y += step) {
       for (let x = step; x < mask.width - step; x += step) {
@@ -170,20 +170,35 @@ export function initNameSparkle() {
     }
   }
 
-  function loop(now) {
-    if (!running) return;
-    draw(now);
-    requestAnimationFrame(loop);
+  let onScreen = true;
+  let lastSpark = 0;
+
+  function loop() {
+    running = false;
   }
 
   function start() {
-    if (prefersReducedMotion()) {
-      draw(performance.now());
+    // Draw the edge sparkles once. A continuous canvas loop was
+    // dropping WebKit well below a smooth frame rate.
+    draw(performance.now());
+    running = false;
+  }
+
+  function syncLoop() {
+    if (document.hidden || !onScreen) {
+      running = false;
       return;
     }
-    if (running) return;
-    running = true;
-    requestAnimationFrame(loop);
+    start();
+  }
+
+  document.addEventListener("visibilitychange", syncLoop);
+  if ("IntersectionObserver" in window) {
+    const watch = new IntersectionObserver(function (entries) {
+      onScreen = entries.some(function (entry) { return entry.isIntersecting; });
+      syncLoop();
+    }, { threshold: 0.01 });
+    watch.observe(wrap);
   }
 
   function refresh() {

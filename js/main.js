@@ -3,7 +3,7 @@
   Each interactive piece lives in its own file, so this one stays short.
 */
 
-import { applyLanguage, getSavedLanguage } from "./i18n.js";
+import { applyLanguage, getSavedLanguage, warmSwitchFonts } from "./i18n.js";
 import { initNameSwitch } from "./name-switch.js";
 import { initNameSparkle } from "./name-sparkle.js";
 import { initTerminal } from "./terminal.js";
@@ -54,6 +54,7 @@ function initSchoolChips() {
 }
 
 applyLanguage(getSavedLanguage());
+warmSwitchFonts();
 initPhotoFallbacks();
 initBackground();
 initNameSparkle();

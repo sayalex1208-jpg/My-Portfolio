@@ -40,28 +40,33 @@
     document.documentElement.classList.add("js");
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!--
-    The name fonts are self-hosted and preloaded so the first drag
-    does not paint ALEX or អេឡិច in a fallback face.
+    Text fonts are self-hosted and preloaded so a language switch
+    does not paint a fallback face and then swap.
+    Inter: English body, weights 400, 500, and 700.
     Rubik 700: English name.
-    Kantumruy Pro 700: Khmer name. 400: the rest of the Khmer text.
-    Inter and IBM Plex Mono still come from Google Fonts.
+    Kantumruy Pro: Khmer name and Khmer body text.
+    IBM Plex Mono: English section labels and the terminal.
   -->
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/rubik-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/kantumruy-pro-khmer.woff2" as="font" type="font/woff2" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/kantumruy-pro-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
-  <!-- Draws both names once on load so the first switch already has the glyphs. -->
+  <!-- Draws each text face once on load so the first switch already has the glyphs. -->
   <div class="name-font-warm" aria-hidden="true">
     <span class="warm-en">ALEX</span>
     <span class="warm-km" lang="km">អេឡិច</span>
+    <span class="warm-inter">Usually found with an iced coffee</span>
+    <span class="warm-inter-mid">Building</span>
+    <span class="warm-km-body" lang="km">សួស្តី ចង់ដឹង កាហ្វេទឹកកក</span>
+    <span class="warm-mono">01 / about</span>
   </div>
 
   <!-- Starry night, film grain, and a few soft glows. Drawn by CSS + background.js. -->
@@ -70,12 +75,7 @@
     <div class="glow glow-b"></div>
     <div class="glow glow-c"></div>
     <canvas class="starfield" id="starfield"></canvas>
-    <svg class="grain" xmlns="http://www.w3.org/2000/svg">
-      <filter id="grain-filter">
-        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"></feTurbulence>
-      </filter>
-      <rect width="100%" height="100%" filter="url(#grain-filter)"></rect>
-    </svg>
+    <div class="grain"></div>
   </div>
 
   <header class="site-header">
@@ -129,6 +129,7 @@
           <span data-i18n="dragHint">drag the A</span>
         </p>
         <p class="hero-tagline" data-i18n="heroTagline">Curious about everything. Building what I learn.</p>
+        <p class="hero-note" data-i18n="heroNote">Usually found with an iced coffee, a code editor, and too many open tabs.</p>
         <p class="hero-place" data-i18n="heroPlace">Software Engineering student in Phnom Penh.</p>
       </div>
 
@@ -209,7 +210,7 @@
               decoding="async"
               data-i18n-alt="altCoffee"
             >
-            <p data-i18n="aboutCoffee">Usually found with an iced coffee, watching more than talking.</p>
+            <p data-i18n="aboutCoffee">The quiet one in the room, usually watching more than talking.</p>
           </div>
         </div>
       </div>

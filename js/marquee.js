@@ -13,8 +13,13 @@ export function initMarquee() {
   }
 
   function resume() {
+    if (document.hidden || marquee.classList.contains("is-held")) return;
     marquee.classList.remove("is-paused");
   }
+
+  // Start paused. The observer turns the scroll on only while the logos are on screen.
+  pause();
+  marquee.classList.add("is-held");
 
   let resumeTimer = 0;
 
@@ -22,6 +27,22 @@ export function initMarquee() {
     marquee.querySelectorAll(".skill-logo.is-hot").forEach(function (logo) {
       logo.classList.remove("is-hot");
     });
+  }
+
+  function syncPause() {
+    if (document.hidden) pause();
+    else if (!marquee.matches(":hover") && !marquee.classList.contains("is-held")) resume();
+  }
+
+  document.addEventListener("visibilitychange", syncPause);
+  if ("IntersectionObserver" in window) {
+    const watch = new IntersectionObserver(function (entries) {
+      const visible = entries.some(function (entry) { return entry.isIntersecting; });
+      marquee.classList.toggle("is-held", !visible);
+      if (!visible) pause();
+      else if (!document.hidden && !marquee.matches(":hover")) resume();
+    }, { threshold: 0.05 });
+    watch.observe(marquee);
   }
 
   marquee.addEventListener("pointerenter", pause);
