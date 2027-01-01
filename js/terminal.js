@@ -59,7 +59,9 @@ export function initTerminal() {
 
   const ctx = canvas.getContext("2d");
   const photoCanvas = document.createElement("canvas");
-  const photoCtx = photoCanvas.getContext("2d");
+  // This canvas is read back with getImageData on every rebuild, so tell
+  // Chrome to keep the pixels on the CPU for faster readback.
+  const photoCtx = photoCanvas.getContext("2d", { willReadFrequently: true });
   const asciiCanvas = document.createElement("canvas");
   const asciiCtx = asciiCanvas.getContext("2d");
   const maskCanvas = document.createElement("canvas");
