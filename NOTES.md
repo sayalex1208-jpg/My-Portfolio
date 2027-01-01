@@ -8,7 +8,7 @@ The blue **A** is a real `<button>`. You can drag it with a mouse or a finger, o
 
 While you drag, the letter follows the pointer with a spring. It tilts and stretches a little. If you let go too early, it springs back and the name stays the same. If the drag is long enough, the letter dissolves into small sparkles and re-forms as the other name.
 
-**ALEX** becomes **អេឡិច**. Every translatable line scrambles in the font it will settle in: Kantumruy Pro when going to Khmer, and Inter, Rubik, or IBM Plex Mono when going to English. The random characters stay in that same script, so the font does not change mid-switch. One animation loop updates every line. The switch takes about 300ms on a phone and about 400ms on a wider screen. The big name is left out of that scramble. The text fonts are self-hosted in `fonts/` and preloaded. The scramble waits until the next language font is ready, including when switching back to English. Drag the Khmer letter to switch back.
+**ALEX** becomes **អេឡិច**. Every translatable line fades out in about 90ms, swaps to the new language while invisible, and fades back in over about 110ms. The lines move together, with no stagger. The big name is left out of that fade and keeps its own morph. The text fonts are self-hosted in `fonts/` and preloaded. The fade waits until the next language font is ready, including when switching back to English. Drag the Khmer letter to switch back.
 
 The chosen language is saved in `localStorage`, so a refresh keeps it. The page also sets `<html lang="en">` or `<html lang="km">`, which helps screen readers and tells the CSS to use the Khmer font.
 
@@ -48,7 +48,7 @@ The drawing loop uses `requestAnimationFrame`, which asks the browser to paint o
 
 The grain is an SVG noise filter laid over the whole page at low opacity. It does not catch clicks (`pointer-events: none`).
 
-The background is a quiet starry night. Stars twinkle in a few sizes. A handful of brighter ones have a soft cross-glare. The field drifts a little with the mouse and the scroll. A shooting star crosses every few seconds, and a few firefly sparkles drift slowly across the screen. Phones get fewer stars and fireflies, and shooting stars come less often. Canvas drawing stays at a pixel ratio of 1.5 or below, and the loops pause when the tab is hidden or the canvas is off screen.
+The background is a starry night. Stars are a little brighter than the quiet pass, and there are more of them again. A handful of brighter ones have a soft cross-glare. A shooting star crosses every few seconds as a quick bright streak with a tail. Fireflies drift slowly: about 7 on a wide screen and 4 on a phone. Canvas drawing stays at a low pixel ratio, and motion pauses when the tab is hidden.
 
 Three very soft gray glows still drift behind the page, slowly enough that you mostly feel them rather than watch them.
 
@@ -72,4 +72,4 @@ Skills are a slow marquee of official logos from Simple Icons, saved in `images/
 
 ## Reduced motion
 
-If the visitor turns on “reduce motion” in their system settings, the falling letters, star twinkle, shooting stars, fireflies, ripple, name sparkles, language scramble, section typing, and drifting glow animations stop. The language then swaps at once. The name switch, language toggle, terminal buttons, and the rest of the page still work.
+If the visitor turns on “reduce motion” in their system settings, the falling letters, star twinkle, shooting stars, fireflies, ripple, name sparkles, language fade, section typing, and drifting glow animations stop. The language then swaps at once. The name switch, language toggle, terminal buttons, and the rest of the page still work.

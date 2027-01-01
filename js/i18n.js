@@ -3,32 +3,24 @@
   - Reads and writes localStorage so the choice stays after a refresh.
   - Sets <html lang="en"> or <html lang="km">.
   - Copies strings from strings.js onto every element with data-i18n.
-  - A user switch scrambles each line in the font it will settle in.
+  - A user switch fades the text out, swaps it while invisible, then fades it in.
 */
 
 import { STRINGS } from "./strings.js";
 
 const STORAGE_KEY = "say-alex-lang";
-const LATIN_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-const KHMER_GLYPHS = "កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវឝឞសហឡអឥឦឧឨឩឪឫឬឭឮឯឰឱឲឳ";
+const FADE_OUT_MS = 90;
+const FADE_IN_MS = 110;
 
-let scrambleToken = 0;
-let scrambleActive = false;
-let scrambleFrame = 0;
+let switchToken = 0;
+let switchActive = false;
+let fadeOutTimer = 0;
+let fadeInTimer = 0;
 let nameHoldTimer = 0;
 let lockedLines = [];
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function isPhone() {
-  return window.innerWidth < 700;
-}
-
-function scrambleBudget() {
-  // Phone stays short. Desktop is a little longer, still one pass.
-  return isPhone() ? 300 : 400;
 }
 
 export function getSavedLanguage() {
@@ -109,7 +101,7 @@ function writeStrings(pack) {
   document.querySelectorAll("[data-i18n]").forEach(function (el) {
     const key = el.getAttribute("data-i18n");
     if (pack[key]) el.textContent = pack[key];
-    el.classList.remove("is-scrambling");
+    el.classList.remove("is-lang-fading", "is-lang-hidden", "is-lang-showing");
   });
 }
 
@@ -135,7 +127,7 @@ function lockLines(lines) {
   });
 }
 
-function scrambleLines(pack) {
+function fadeLines(pack) {
   return Array.from(document.querySelectorAll("[data-i18n]")).filter(function (el) {
     const key = el.getAttribute("data-i18n");
     // The big name has its own morph.
@@ -143,132 +135,89 @@ function scrambleLines(pack) {
   });
 }
 
-function scrambledText(target, settled, glyphs) {
-  let out = "";
-  for (let i = 0; i < target.length; i++) {
-    const ch = target[i];
-    if (ch === " " || i < settled || !/[A-Za-z0-9\u1780-\u17FF]/.test(ch)) {
-      out += ch;
-    } else {
-      out += glyphs[Math.floor(Math.random() * glyphs.length)];
-    }
-  }
-  return out;
-}
-
 function clearNameHold() {
   document.documentElement.classList.remove("name-hold-en", "name-hold-km");
 }
 
-function startScramble(lang, pack, deferName, token) {
-  let lines = scrambleLines(pack);
-  const glyphs = lang === "km" ? KHMER_GLYPHS : LATIN_GLYPHS;
-  const total = scrambleBudget();
-  const lineMs = Math.round(total * 0.7);
-  const span = Math.max(0, total - lineMs);
+function clearFadeTimers() {
+  window.clearTimeout(fadeOutTimer);
+  window.clearTimeout(fadeInTimer);
+  window.clearTimeout(nameHoldTimer);
+}
 
-  const tops = lines.map(function (el) {
-    const box = el.getBoundingClientRect();
-    return { el: el, top: box.top, left: box.left };
-  });
-  tops.sort(function (a, b) {
-    if (Math.abs(a.top - b.top) > 4) return a.top - b.top;
-    return a.left - b.left;
-  });
-  lines = tops.map(function (item) { return item.el; });
+function startFade(lang, pack, deferName, token) {
+  const lines = fadeLines(pack);
 
-  const jobs = lines.map(function (el, index) {
-    const key = el.getAttribute("data-i18n");
-    return {
-      el: el,
-      chars: Array.from(pack[key]),
-      text: pack[key],
-      delay: lines.length < 2 ? 0 : (span * index) / (lines.length - 1),
-    };
-  });
-
-  // Measure the current lines, then the settled lines, and hold the
-  // taller box for the whole scramble so wrapping cannot jump the page.
+  // Hold the taller of the current and next line boxes so the swap
+  // does not shift the page while the text is fading.
   lockLines(lines);
-
-  const fromLang = document.documentElement.lang === "km" ? "km" : "en";
-  if (deferName > 0) {
-    document.documentElement.classList.add(fromLang === "km" ? "name-hold-km" : "name-hold-en");
-  }
-
-  // Fonts and line-height move to the language the lines will settle in
-  // before any scrambled glyph is painted.
+  const saved = lines.map(function (el) { return el.textContent; });
+  const root = document.documentElement;
+  const wasKm = root.classList.contains("lang-km");
+  const wasLang = root.lang;
+  const fromLang = wasKm ? "km" : "en";
+  root.classList.add(fromLang === "km" ? "name-hold-km" : "name-hold-en");
   setChrome(lang, pack);
-  jobs.forEach(function (job) {
-    const el = job.el;
-    const current = el.textContent;
-    el.textContent = job.text;
-    const targetBox = el.getBoundingClientRect();
-    el.textContent = current;
+  lines.forEach(function (el) {
+    const key = el.getAttribute("data-i18n");
+    if (pack[key]) el.textContent = pack[key];
+    const box = el.getBoundingClientRect();
     const locked = parseFloat(el.style.minHeight) || 0;
-    const height = Math.ceil(Math.max(locked, targetBox.height));
-    el.style.minHeight = height + "px";
-    el.classList.add("is-scrambling");
+    if (box.height > locked) el.style.minHeight = Math.ceil(box.height) + "px";
+  });
+  root.lang = wasLang;
+  root.classList.toggle("lang-km", wasKm);
+  lines.forEach(function (el, index) {
+    el.textContent = saved[index];
+  });
+  if (deferName <= 0) clearNameHold();
+
+  lines.forEach(function (el) {
+    el.classList.add("is-lang-fading");
+  });
+  void document.body.offsetWidth;
+  lines.forEach(function (el) {
+    el.classList.add("is-lang-hidden");
   });
 
   document.dispatchEvent(new CustomEvent("languageanimate", { detail: { lang: lang } }));
   saveLanguage(lang);
 
-  window.clearTimeout(nameHoldTimer);
-  if (deferName > 0) {
-    nameHoldTimer = window.setTimeout(function () {
-      if (token !== scrambleToken) return;
-      clearNameHold();
+  fadeOutTimer = window.setTimeout(function () {
+    if (token !== switchToken) return;
+
+    // Swap the words and the font while the lines are invisible.
+    setChrome(lang, pack);
+    lines.forEach(function (el) {
+      const key = el.getAttribute("data-i18n");
+      if (pack[key]) el.textContent = pack[key];
+      el.classList.remove("is-lang-hidden");
+      el.classList.add("is-lang-showing");
+    });
+
+    if (deferName > 0) {
+      nameHoldTimer = window.setTimeout(function () {
+        if (token !== switchToken) return;
+        clearNameHold();
+        document.dispatchEvent(new CustomEvent("languagechange", { detail: { lang: lang } }));
+      }, deferName);
+    } else {
       document.dispatchEvent(new CustomEvent("languagechange", { detail: { lang: lang } }));
-    }, deferName);
-  } else {
-    document.dispatchEvent(new CustomEvent("languagechange", { detail: { lang: lang } }));
-  }
-
-  const started = performance.now();
-
-  function frame(now) {
-    if (token !== scrambleToken) return;
-    const elapsed = now - started;
-    let done = true;
-
-    for (let i = 0; i < jobs.length; i++) {
-      const job = jobs[i];
-      const local = elapsed - job.delay;
-      if (local < 0) {
-        done = false;
-        continue;
-      }
-      const t = Math.min(1, local / lineMs);
-      if (t >= 1) {
-        if (job.el.textContent !== job.text) job.el.textContent = job.text;
-        job.el.classList.remove("is-scrambling");
-        continue;
-      }
-      done = false;
-      const settled = Math.floor(t * job.chars.length);
-      job.el.textContent = scrambledText(job.chars, settled, glyphs);
     }
 
-    if (!done) {
-      scrambleFrame = requestAnimationFrame(frame);
-      return;
-    }
-
-    scrambleFrame = 0;
-    writeStrings(pack);
-    unlockLines();
-    clearNameHold();
-    scrambleActive = false;
-    document.dispatchEvent(new CustomEvent("languagesettled", { detail: { lang: lang } }));
-  }
-
-  if (scrambleFrame) cancelAnimationFrame(scrambleFrame);
-  scrambleFrame = requestAnimationFrame(frame);
+    fadeInTimer = window.setTimeout(function () {
+      if (token !== switchToken) return;
+      writeStrings(pack);
+      unlockLines();
+      clearNameHold();
+      switchActive = false;
+      document.dispatchEvent(new CustomEvent("languagesettled", { detail: { lang: lang } }));
+    }, FADE_IN_MS);
+  }, FADE_OUT_MS);
 }
 
 export function isLanguageAnimating() {
-  return scrambleActive;
+  return switchActive;
 }
 
 export function applyLanguage(lang, options) {
@@ -276,13 +225,14 @@ export function applyLanguage(lang, options) {
   const animate = Boolean(options && options.animate) && !prefersReducedMotion();
   const deferName = options && options.deferName ? options.deferName : 0;
 
-  scrambleToken += 1;
-  scrambleActive = false;
-  if (scrambleFrame) cancelAnimationFrame(scrambleFrame);
-  scrambleFrame = 0;
-  window.clearTimeout(nameHoldTimer);
+  switchToken += 1;
+  switchActive = false;
+  clearFadeTimers();
   clearNameHold();
   unlockLines();
+  document.querySelectorAll(".is-lang-fading, .is-lang-hidden, .is-lang-showing").forEach(function (el) {
+    el.classList.remove("is-lang-fading", "is-lang-hidden", "is-lang-showing");
+  });
 
   if (!animate) {
     setChrome(lang, pack);
@@ -293,20 +243,20 @@ export function applyLanguage(lang, options) {
     return Promise.resolve();
   }
 
-  const token = scrambleToken;
-  scrambleActive = true;
+  const token = switchToken;
+  switchActive = true;
 
   // Wait until the settle font is ready. After the warm-up this returns
   // immediately, and a late font never paints a fallback mid-switch.
   return loadSwitchFonts(lang).then(function () {
-    if (token !== scrambleToken) return;
-    startScramble(lang, pack, deferName, token);
+    if (token !== switchToken) return;
+    startFade(lang, pack, deferName, token);
   });
 }
 
 export function syncStrings() {
   const lang = document.documentElement.lang === "km" ? "km" : "en";
-  if (document.querySelector(".is-scrambling")) return;
+  if (isLanguageAnimating()) return;
   writeStrings(STRINGS[lang] || STRINGS.en);
 }
 

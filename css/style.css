@@ -254,13 +254,13 @@ a:hover {
 
 .shooting-star {
   position: absolute;
-  width: 68px;
+  width: 96px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.95));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #ffffff);
   pointer-events: none;
   transform-origin: 100% 50%;
-  animation: shoot-across 0.9s linear forwards;
+  animation: shoot-across 0.55s linear forwards;
 }
 
 @keyframes shoot-across {
@@ -275,8 +275,8 @@ a:hover {
 }
 
 .firefly {
-  animation: none;
-  opacity: 0.7;
+  animation: firefly-drift 14s ease-in-out infinite alternate, firefly-twinkle 2.8s ease-in-out infinite;
+  opacity: 0.9;
 }
 
 html.is-hidden .firefly,
@@ -567,9 +567,18 @@ html.lang-km .drag-hint {
   font-size: 1.2rem;
 }
 
-/* Scramble keeps the settle font. Size is locked in script so lines do not jump. */
-.is-scrambling {
-  letter-spacing: inherit;
+/* Language switch fades opacity only. Size stays locked in script. */
+.is-lang-fading {
+  transition: opacity 90ms linear;
+}
+
+.is-lang-fading.is-lang-hidden {
+  opacity: 0;
+}
+
+.is-lang-fading.is-lang-showing {
+  transition-duration: 110ms;
+  opacity: 1;
 }
 
 .name-font-warm {

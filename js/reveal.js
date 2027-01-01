@@ -35,8 +35,8 @@ function typeLabel(label, done) {
     return;
   }
 
-  // A language scramble rewrites these spans. Wait until it settles,
-  // otherwise the typed label can freeze on random characters.
+  // A language fade rewrites these spans. Wait until it settles,
+  // otherwise the typed label can freeze mid-switch.
   if (isLanguageAnimating()) {
     document.addEventListener("languagesettled", function () {
       typeLabel(label, done);

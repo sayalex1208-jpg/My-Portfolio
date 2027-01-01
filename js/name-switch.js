@@ -111,7 +111,7 @@ function dissolveAndReform(fromLetter) {
       }
     }
 
-    // Scramble the page text at once. The name itself waits until the
+    // Fade the page text at once. The name itself waits until the
     // dragged letter has dissolved, then re-forms as the other language.
     toggleLanguage({ animate: true, deferName: prefersReducedMotion() ? 0 : 220 });
 
@@ -157,7 +157,7 @@ function switchWithRipple(letter) {
     toggleLanguage({ animate: true });
     window.setTimeout(function () {
       switching = false;
-    }, prefersReducedMotion() ? 0 : 460);
+    }, prefersReducedMotion() ? 0 : 240);
   });
 }
 

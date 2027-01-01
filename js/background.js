@@ -39,7 +39,7 @@ export function initBackground() {
   let last = 0;
 
   function starCount() {
-    return isPhone() ? 36 : 78;
+    return isPhone() ? 56 : 120;
   }
 
   function makeFlies() {
@@ -60,7 +60,7 @@ export function initBackground() {
 
   function makeStars() {
     const count = starCount();
-    const bright = isPhone() ? 2 : 4;
+    const bright = isPhone() ? 3 : 7;
     stars = [];
     makeFlies();
 
@@ -104,7 +104,7 @@ export function initBackground() {
       const star = stars[i];
       if (star.bright) continue;
       g.beginPath();
-      g.fillStyle = "rgba(255, 255, 255, 0.62)";
+      g.fillStyle = "rgba(255, 255, 255, 0.84)";
       g.arc(star.x * cssW, star.y * cssH, star.r, 0, Math.PI * 2);
       g.fill();
     }
@@ -118,7 +118,7 @@ export function initBackground() {
     const py = star.y * cssH + mouseY * star.depth * 12 + scrollY * star.depth * 0.04;
     const x = ((px % cssW) + cssW) % cssW;
     const y = ((py % cssH) + cssH) % cssH;
-    const alpha = (star.bright ? 0.92 : 0.55) * twinkle;
+    const alpha = (star.bright ? 1 : 0.78) * twinkle;
 
     ctx.beginPath();
     ctx.fillStyle = "rgba(255, 255, 255, " + alpha + ")";
@@ -129,7 +129,7 @@ export function initBackground() {
 
     // A short cross, drawn with strokes. No per-star gradient.
     const glare = 6 + star.r * 4;
-    ctx.strokeStyle = "rgba(226, 232, 240, " + (0.28 * twinkle) + ")";
+    ctx.strokeStyle = "rgba(255, 255, 255, " + (0.42 * twinkle) + ")";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x - glare, y);
@@ -224,19 +224,22 @@ export function initBackground() {
   }
 
   function placeFlies() {
+    const host = canvas.parentElement;
+    if (!host) return;
+    host.querySelectorAll(".firefly").forEach(function (node) { node.remove(); });
     flies = [];
-    if (!starLayer || prefersReducedMotion()) return;
-    const g = starLayer.getContext("2d");
-    const count = isPhone() ? 3 : 5;
-    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (prefersReducedMotion()) return;
+    const count = isPhone() ? 4 : 7;
     for (let i = 0; i < count; i++) {
-      const x = Math.random() * starLayer.width;
-      const y = (0.08 + Math.random() * 0.78) * starLayer.height;
-      g.beginPath();
-      g.fillStyle = "rgba(255, 248, 230, 0.85)";
-      g.arc(x, y, 2.2, 0, Math.PI * 2);
-      g.fill();
-      flies.push({ x: x, y: y });
+      const fly = document.createElement("span");
+      fly.className = "firefly";
+      fly.style.left = Math.round(Math.random() * 92) + "%";
+      fly.style.top = Math.round(8 + Math.random() * 78) + "%";
+      fly.style.animationDelay = (-Math.random() * 8).toFixed(2) + "s";
+      fly.style.setProperty("--dx", Math.round((Math.random() - 0.5) * 70) + "px");
+      fly.style.setProperty("--dy", Math.round((Math.random() - 0.5) * 46) + "px");
+      host.appendChild(fly);
+      flies.push(fly);
     }
   }
 
@@ -248,18 +251,18 @@ export function initBackground() {
       const host = canvas.parentElement;
       if (host) {
         const shot = document.createElement("span");
-        const angle = -30 + Math.random() * 50;
+        const angle = -28 + Math.random() * 56;
         shot.className = "shooting-star";
         shot.style.left = Math.round(8 + Math.random() * 70) + "%";
         shot.style.top = Math.round(6 + Math.random() * 36) + "%";
         shot.style.setProperty("--shot-angle", angle.toFixed(1) + "deg");
-        shot.style.setProperty("--shot-x", Math.round(140 + Math.random() * 180) + "px");
-        shot.style.setProperty("--shot-y", Math.round(70 + Math.random() * 120) + "px");
+        shot.style.setProperty("--shot-x", Math.round(220 + Math.random() * 180) + "px");
+        shot.style.setProperty("--shot-y", Math.round(90 + Math.random() * 140) + "px");
         host.appendChild(shot);
         shot.addEventListener("animationend", function () { shot.remove(); });
       }
     }
-    const wait = (isPhone() ? 9000 : 5200) + Math.random() * (isPhone() ? 5000 : 3200);
+    const wait = (isPhone() ? 3200 : 2400) + Math.random() * (isPhone() ? 2200 : 1800);
     window.clearTimeout(shotTimer);
     shotTimer = window.setTimeout(launchShot, wait);
   }
@@ -268,7 +271,7 @@ export function initBackground() {
     draw(performance.now());
     if (prefersReducedMotion()) return;
     window.clearTimeout(shotTimer);
-    shotTimer = window.setTimeout(launchShot, isPhone() ? 4200 : 1800);
+    shotTimer = window.setTimeout(launchShot, isPhone() ? 1600 : 1200);
   }
 
   document.addEventListener("visibilitychange", function () {
