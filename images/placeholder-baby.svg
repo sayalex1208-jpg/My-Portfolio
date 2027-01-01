@@ -1,9 +1,0 @@
-<!-- Abstract stand-in for the baby-photo easter egg. Not a real person. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" role="img" aria-label="Baby photo placeholder">
-  <rect width="720" height="960" fill="#1a2430"/>
-  <polygon points="360,90 470,250 250,250" fill="#C8925A" opacity="0.55"/>
-  <circle cx="360" cy="390" r="140" fill="#2a3d4e"/>
-  <ellipse cx="360" cy="760" rx="210" ry="190" fill="#2a3d4e"/>
-  <circle cx="318" cy="380" r="10" fill="#EDE6DA" opacity="0.45"/>
-  <circle cx="402" cy="380" r="10" fill="#EDE6DA" opacity="0.45"/>
-</svg>

@@ -19,7 +19,6 @@ Then visit [http://localhost:8000](http://localhost:8000).
 Real photos live in `images/`:
 
 - `me.jpg` — selfie, head and shoulders
-- `baby.jpg` — baby photo, similar framing (the terminal easter egg)
 - `studying.jpg` — writing / learning
 - `coffee.jpg` — iced coffee by a window
 - `highschool.jpg` — class group photo

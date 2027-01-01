@@ -24,17 +24,15 @@ When the name switches, a few thin circles grow out from the letter and fade, li
 
 The terminal does not show the photo as a normal `<img>` on top. It draws the photo onto a `<canvas>`.
 
-The canvas is split into a grid of small squares, about 9 pixels each. For every square, the code measures how bright that patch of the photo is, and picks a character from `" .:-=+*#%@"`. Brighter patches get denser characters, because the letters are light on a dark page.
+The canvas still measures the photo in a small grid, about 17 pixels each. For every square, the code picks a character from `" .:-=+*#%@"` based on brightness. Brighter patches get denser characters, because the letters are light on a dark page.
 
-When the pointer moves over the photo, squares near the pointer are removed. Each removed square can become a falling letter: it drops with gravity, drifts a little sideways, spins, and fades near the bottom of the terminal.
+When the pointer moves over the photo, a soft round brush opens a hole. The edge fades, so the hole does not look like a hard square. Large cyan letters from that area fall with gravity, drift a little sideways, spin, and fade near the bottom of the terminal. The letters are bright `#7FE3FF`, with a soft glow, so the fall is easy to see.
 
-The hole does not stay forever. After about two and a half seconds, the missing squares fade back in.
+Inside the hole you see the dark terminal background, plus a faint ASCII drawing of the same selfie. No second photo appears there.
 
-Under the adult photo sits the baby photo. Where squares have fallen out, you can see the baby picture through the hole. If a large part of the portrait falls away at once, a tiny label `alex v0.1` appears for a moment.
+The hole does not stay forever. After about two and a half seconds, the photo fades back in.
 
-The baby photo is an easter egg, not a second portrait for everyday view.
-
-If `me.jpg` or `baby.jpg` is missing, the canvas loads a placeholder drawing instead, and the same effect still runs.
+If `me.jpg` is missing, the canvas loads a placeholder drawing instead, and the same effect still runs.
 
 The drawing loop uses `requestAnimationFrame`, which asks the browser to paint once per frame. The canvas size is multiplied by `devicePixelRatio` so the photo stays sharp on high-density screens. The number of falling letters is capped so a phone does not have to draw hundreds of them.
 

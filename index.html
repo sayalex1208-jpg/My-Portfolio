@@ -108,7 +108,14 @@
           </span>
         </h1>
 
-        <p class="drag-hint" data-i18n="dragHint">drag the A</p>
+        <p class="drag-hint">
+          <!-- Hand-drawn curve whose tip points up at the blue A. Decorative only. -->
+          <svg class="drag-arrow" viewBox="0 0 46 52" aria-hidden="true" focusable="false">
+            <path d="M34 48 C30 36, 18 30, 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+            <path d="M9 22 L16 8 L24 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-i18n="dragHint">drag the A</span>
+        </p>
         <p class="hero-tagline" data-i18n="heroTagline">Curious about everything. Building what I learn.</p>
         <p class="hero-place" data-i18n="heroPlace">Software Engineering student in Phnom Penh.</p>
       </div>
@@ -123,19 +130,10 @@
           </div>
 
           <!--
-            Baby photo sits underneath. The canvas draws the current photo
-            on top. When cells fall out, the baby photo shows through.
+            The canvas draws the selfie. When letters fall out, the hole
+            shows the dark terminal and a faint ASCII of the same photo.
           -->
           <div class="terminal-stage" id="photo-stage">
-            <img
-              class="baby-photo"
-              id="baby-photo"
-              src="images/baby.jpg"
-              alt=""
-              width="720"
-              height="960"
-              decoding="async"
-            >
             <canvas id="photo-canvas" aria-hidden="true"></canvas>
             <!-- Screen readers still get a real description of the portrait. -->
             <img
@@ -147,7 +145,6 @@
               height="960"
               data-i18n-alt="altMe"
             >
-            <p class="baby-label" id="baby-label" hidden>alex v0.1</p>
           </div>
 
           <p class="terminal-prompt">
@@ -161,7 +158,7 @@
 
     <!-- ========== ABOUT ========== -->
     <section class="section" id="about">
-      <h2 class="section-title" data-i18n="aboutTitle">About</h2>
+      <h2 class="section-label"><span>01</span> / <span data-i18n="aboutTitle">about</span></h2>
       <div class="about-grid">
         <figure class="about-photo reveal">
           <img
@@ -194,60 +191,60 @@
 
     <!-- ========== WORK ========== -->
     <section class="section" id="work">
-      <h2 class="section-title" data-i18n="workTitle">Work</h2>
+      <h2 class="section-label"><span>02</span> / <span data-i18n="workTitle">work</span></h2>
       <ul class="project-list">
         <li class="project-card reveal">
           <span class="project-letter" lang="km" aria-hidden="true">ក</span>
-          <div>
-            <h3>Building Management System</h3>
-            <p data-i18n="project1">A backend and simulation that monitors and controls a building.</p>
-            <a href="https://github.com/sayalex1208-jpg/Building-management-system" target="_blank" rel="noopener noreferrer">GitHub</a>
-          </div>
+          <h3>Building Management System</h3>
+          <p data-i18n="project1">A backend and simulation that monitors and controls a building.</p>
+          <a href="https://github.com/sayalex1208-jpg/Building-management-system" target="_blank" rel="noopener noreferrer">GitHub</a>
         </li>
         <li class="project-card reveal">
           <span class="project-letter" lang="km" aria-hidden="true">ខ</span>
-          <div>
-            <h3>Khmer Letter Game</h3>
-            <p data-i18n="project2">A game that helps people learn the Khmer alphabet.</p>
-          </div>
+          <h3>Khmer Letter Game</h3>
+          <p data-i18n="project2">A game that helps people learn the Khmer alphabet.</p>
         </li>
         <li class="project-card reveal">
           <span class="project-letter" lang="km" aria-hidden="true">គ</span>
-          <div>
-            <h3>Khmer License Plate Reader</h3>
-            <p data-i18n="project3">An AI model that detects Cambodian license plates and reads them.</p>
-          </div>
+          <h3>Khmer License Plate Reader</h3>
+          <p data-i18n="project3">An AI model that detects Cambodian license plates and reads them.</p>
         </li>
         <li class="project-card reveal">
           <span class="project-letter" lang="km" aria-hidden="true">ឃ</span>
-          <div>
-            <h3>M23 Cashew Advisor</h3>
-            <p data-i18n="project4">A Khmer AI assistant that answers cashew farmers' questions and checks crop photos for pests and diseases.</p>
-            <a href="https://github.com/sayalex1208-jpg/m23-cashew-advisor-ver2" target="_blank" rel="noopener noreferrer">GitHub</a>
-          </div>
+          <h3>M23 Cashew Advisor</h3>
+          <p data-i18n="project4">A Khmer AI assistant that answers cashew farmers' questions and checks crop photos for pests and diseases.</p>
+          <a href="https://github.com/sayalex1208-jpg/m23-cashew-advisor-ver2" target="_blank" rel="noopener noreferrer">GitHub</a>
         </li>
       </ul>
     </section>
 
-    <!-- ========== HACKATHONS ========== -->
+    <!-- ========== HACKATHONS + EDUCATION ========== -->
     <section class="section" id="hackathons">
-      <h2 class="section-title" data-i18n="hackTitle">Hackathons &amp; achievements</h2>
-      <ul class="plain-list reveal">
-        <li data-i18n="hack1">AI in Motion Hackathon by FirstWave — Built M23 Cashew Advisor, a Khmer AI assistant for cashew farmers.</li>
-        <li data-i18n="hack2">BacII national exam — Grade A, 2025</li>
-      </ul>
-    </section>
-
-    <!-- ========== EDUCATION ========== -->
-    <section class="section" id="education">
-      <h2 class="section-title" data-i18n="eduTitle">Education</h2>
-      <div class="edu-grid">
-        <ul class="plain-list reveal">
-          <li data-i18n="edu1">Bachelor of Software Engineering, CamTech University, 2025–present</li>
-          <li data-i18n="edu2">Bachelor of English, Institute of Foreign Languages, Royal University of Phnom Penh, 2025–present</li>
-          <!-- TODO: add high school name -->
-          <li data-i18n="edu3">High school, 2019–2025, BacII Grade A</li>
-        </ul>
+      <h2 class="section-label"><span>03</span> / <span data-i18n="pathTitle">hackathons &amp; education</span></h2>
+      <div class="path-grid">
+        <ol class="timeline reveal">
+          <li>
+            <span class="timeline-year">2019–2025</span>
+            <!-- TODO: add high school name -->
+            <p data-i18n="edu3">High school</p>
+          </li>
+          <li>
+            <span class="timeline-year">2025</span>
+            <p data-i18n="hack2">BacII national exam — Grade A</p>
+          </li>
+          <li>
+            <span class="timeline-year">—</span>
+            <p data-i18n="hack1">AI in Motion Hackathon by FirstWave — Built M23 Cashew Advisor, a Khmer AI assistant for cashew farmers.</p>
+          </li>
+          <li id="education">
+            <span class="timeline-year">2025–now</span>
+            <p data-i18n="edu1">Bachelor of Software Engineering, CamTech University</p>
+          </li>
+          <li>
+            <span class="timeline-year">2025–now</span>
+            <p data-i18n="edu2">Bachelor of English, Institute of Foreign Languages, Royal University of Phnom Penh</p>
+          </li>
+        </ol>
         <figure class="edu-photo reveal">
           <img
             src="images/highschool.jpg"
@@ -264,7 +261,7 @@
 
     <!-- ========== SKILLS ========== -->
     <section class="section" id="skills">
-      <h2 class="section-title" data-i18n="skillsTitle">Skills</h2>
+      <h2 class="section-label"><span>04</span> / <span data-i18n="skillsTitle">skills</span></h2>
       <ul class="skill-tags reveal">
         <li>HTML</li>
         <li>CSS</li>
@@ -278,8 +275,9 @@
 
     <!-- ========== CONTACT ========== -->
     <section class="section section-contact" id="contact">
-      <h2 class="section-title" data-i18n="contactTitle">Contact</h2>
+      <h2 class="section-label"><span>05</span> / <span data-i18n="contactTitle">contact</span></h2>
       <p class="contact-lead reveal" data-i18n="contactLead">Want to build something together?</p>
+      <p class="contact-warm reveal" data-i18n="contactWarm">Coffee's on me.</p>
       <!-- TODO: add email -->
       <p class="reveal">
         <a class="contact-link" href="https://github.com/sayalex1208-jpg" target="_blank" rel="noopener noreferrer">github.com/sayalex1208-jpg</a>
