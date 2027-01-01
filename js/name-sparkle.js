@@ -192,9 +192,7 @@ export function initNameSparkle() {
   }
 
   window.addEventListener("resize", refresh);
-  document.addEventListener("languagechange", function () {
-    window.setTimeout(refresh, 40);
-  });
+  document.addEventListener("languagechange", refresh);
 
   const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   ready.then(refresh);

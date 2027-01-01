@@ -13,6 +13,7 @@ import { toggleLanguage } from "./i18n.js";
 
 const DRAG_THRESHOLD = 28;
 const CLICK_SLOP = 6;
+let switching = false;
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,6 +22,30 @@ function prefersReducedMotion() {
 function visibleLetter() {
   const lang = document.documentElement.lang;
   return document.getElementById(lang === "km" ? "name-letter-km" : "name-letter-en");
+}
+
+function nextNameLang() {
+  return document.documentElement.lang === "km" ? "en" : "km";
+}
+
+function nameFontSpec(lang) {
+  return lang === "km"
+    ? { font: '700 80px "Kantumruy Pro"', text: "អេឡិច" }
+    : { font: '700 80px "Rubik"', text: "ALEX" };
+}
+
+function loadNameFont(lang) {
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  const spec = nameFontSpec(lang);
+  return document.fonts.load(spec.font, spec.text).catch(function () {
+    return [];
+  });
+}
+
+function warmNameFonts() {
+  // Ask for both faces on load. The hidden name-font-warm markup
+  // also paints the glyphs, so Safari has them before the first drag.
+  return Promise.all([loadNameFont("en"), loadNameFont("km")]);
 }
 
 function letterCenter(el) {
@@ -62,58 +87,78 @@ function spawnSpark(x, y, tx, ty) {
 }
 
 function dissolveAndReform(fromLetter) {
-  const start = letterCenter(fromLetter);
-  fromLetter.classList.add("is-dissolving");
+  if (switching) return;
+  switching = true;
 
-  if (!prefersReducedMotion()) {
-    for (let i = 0; i < 16; i++) {
-      const angle = (Math.PI * 2 * i) / 16;
-      const dist = 18 + Math.random() * 22;
-      spawnSpark(
-        start.x,
-        start.y,
-        start.x + Math.cos(angle) * dist,
-        start.y + Math.sin(angle) * dist
-      );
-    }
-  }
+  const targetLang = nextNameLang();
 
-  // Scramble the page text at once. The name itself waits until the
-  // dragged letter has dissolved, then re-forms as the other language.
-  toggleLanguage({ animate: true, deferName: prefersReducedMotion() ? 0 : 220 });
-
-  window.setTimeout(function () {
-    const next = visibleLetter();
-    if (!next) return;
-    next.classList.add("is-forming");
-    const end = letterCenter(next);
+  // Hold the morph until the next name font is ready. Safari will
+  // otherwise paint អេឡិច or ALEX in a fallback face, then swap.
+  loadNameFont(targetLang).then(function () {
+    const start = letterCenter(fromLetter);
+    fromLetter.classList.add("is-dissolving");
 
     if (!prefersReducedMotion()) {
       for (let i = 0; i < 16; i++) {
         const angle = (Math.PI * 2 * i) / 16;
-        const dist = 16 + Math.random() * 20;
+        const dist = 18 + Math.random() * 22;
         spawnSpark(
-          end.x + Math.cos(angle) * dist,
-          end.y + Math.sin(angle) * dist,
-          end.x,
-          end.y
+          start.x,
+          start.y,
+          start.x + Math.cos(angle) * dist,
+          start.y + Math.sin(angle) * dist
         );
       }
     }
 
-    spawnRipple(end.x, end.y);
+    // Scramble the page text at once. The name itself waits until the
+    // dragged letter has dissolved, then re-forms as the other language.
+    toggleLanguage({ animate: true, deferName: prefersReducedMotion() ? 0 : 220 });
+
     window.setTimeout(function () {
-      next.classList.remove("is-forming");
-      fromLetter.classList.remove("is-dissolving");
-      fromLetter.style.transform = "";
-    }, prefersReducedMotion() ? 0 : 420);
-  }, prefersReducedMotion() ? 0 : 220);
+      const next = visibleLetter();
+      if (!next) {
+        switching = false;
+        return;
+      }
+      next.classList.add("is-forming");
+      const end = letterCenter(next);
+
+      if (!prefersReducedMotion()) {
+        for (let i = 0; i < 16; i++) {
+          const angle = (Math.PI * 2 * i) / 16;
+          const dist = 16 + Math.random() * 20;
+          spawnSpark(
+            end.x + Math.cos(angle) * dist,
+            end.y + Math.sin(angle) * dist,
+            end.x,
+            end.y
+          );
+        }
+      }
+
+      spawnRipple(end.x, end.y);
+      window.setTimeout(function () {
+        next.classList.remove("is-forming");
+        fromLetter.classList.remove("is-dissolving");
+        fromLetter.style.transform = "";
+        switching = false;
+      }, prefersReducedMotion() ? 0 : 420);
+    }, prefersReducedMotion() ? 0 : 220);
+  });
 }
 
 function switchWithRipple(letter) {
+  if (switching) return;
+  switching = true;
   const point = letterCenter(letter);
   spawnRipple(point.x, point.y);
-  toggleLanguage({ animate: true });
+  loadNameFont(nextNameLang()).then(function () {
+    toggleLanguage({ animate: true });
+    window.setTimeout(function () {
+      switching = false;
+    }, prefersReducedMotion() ? 0 : 540);
+  });
 }
 
 function bindLetter(letter) {
@@ -241,6 +286,8 @@ function bindLetter(letter) {
 }
 
 export function initNameSwitch() {
+  warmNameFonts();
+
   const en = document.getElementById("name-letter-en");
   const km = document.getElementById("name-letter-km");
   if (en) bindLetter(en);

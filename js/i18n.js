@@ -108,7 +108,8 @@ function scrambleTo(pack) {
   const token = ++scrambleToken;
   const lines = Array.from(document.querySelectorAll("[data-i18n]")).filter(function (el) {
     const key = el.getAttribute("data-i18n");
-    return Boolean(pack[key]);
+    // The big name has its own morph. Scrambling it would swap in the mono font.
+    return Boolean(pack[key]) && !el.closest(".hero-name");
   });
 
   lines.sort(function (a, b) {

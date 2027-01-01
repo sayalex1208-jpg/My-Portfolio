@@ -8,7 +8,7 @@ The blue **A** is a real `<button>`. You can drag it with a mouse or a finger, o
 
 While you drag, the letter follows the pointer with a spring. It tilts and stretches a little. If you let go too early, it springs back and the name stays the same. If the drag is long enough, the letter dissolves into small sparkles and re-forms as the other name.
 
-**ALEX** becomes **អេឡិច**. Every translatable line scrambles through random Latin and Khmer characters, then settles on the new language from top to bottom in about half a second. Drag the Khmer letter to switch back.
+**ALEX** becomes **អេឡិច**. Every translatable line scrambles through random Latin and Khmer characters, then settles on the new language from top to bottom in about half a second. The big name is left out of that scramble, so it keeps Rubik or Kantumruy Pro. Those two name fonts are self-hosted in `fonts/` and preloaded. The morph waits until the next name font is ready, including when switching back to English. Drag the Khmer letter to switch back.
 
 The chosen language is saved in `localStorage`, so a refresh keeps it. The page also sets `<html lang="en">` or `<html lang="km">`, which helps screen readers and tells the CSS to use the Khmer font.
 
