@@ -30,7 +30,35 @@ export function initNameSparkle() {
   let running = false;
   const pad = 22;
 
+  function fitHeroName() {
+    const copy = document.querySelector(".hero-copy");
+    name.style.fontSize = "";
+    if (!copy || window.innerWidth > 860) return;
+
+    const max = copy.clientWidth - 2;
+    let size = parseFloat(window.getComputedStyle(name).fontSize);
+    const block = visibleName();
+    if (!block || !max) return;
+
+    // Grow the phone name until it nearly fills the copy column.
+    for (let i = 0; i < 8; i++) {
+      const width = block.getBoundingClientRect().width;
+      if (width < 8) break;
+      const next = size * (max / width);
+      if (Math.abs(next - size) < 0.4) break;
+      size = next;
+      name.style.fontSize = size + "px";
+    }
+
+    // Pull back if the fitted name still spills past the column.
+    while (block.getBoundingClientRect().width > max && size > 24) {
+      size -= 0.5;
+      name.style.fontSize = size + "px";
+    }
+  }
+
   function rebuild() {
+    fitHeroName();
     const box = name.getBoundingClientRect();
     cssW = Math.max(1, Math.round(box.width + pad * 2));
     cssH = Math.max(1, Math.round(box.height + pad * 2));

@@ -78,8 +78,11 @@ function dissolveAndReform(fromLetter) {
     }
   }
 
+  // Scramble the page text at once. The name itself waits until the
+  // dragged letter has dissolved, then re-forms as the other language.
+  toggleLanguage({ animate: true, deferName: prefersReducedMotion() ? 0 : 220 });
+
   window.setTimeout(function () {
-    toggleLanguage();
     const next = visibleLetter();
     if (!next) return;
     next.classList.add("is-forming");
@@ -110,7 +113,7 @@ function dissolveAndReform(fromLetter) {
 function switchWithRipple(letter) {
   const point = letterCenter(letter);
   spawnRipple(point.x, point.y);
-  toggleLanguage();
+  toggleLanguage({ animate: true });
 }
 
 function bindLetter(letter) {
@@ -248,7 +251,7 @@ export function initNameSwitch() {
     toggle.addEventListener("click", function () {
       const letter = visibleLetter();
       if (letter) switchWithRipple(letter);
-      else toggleLanguage();
+      else toggleLanguage({ animate: true });
     });
   }
 }

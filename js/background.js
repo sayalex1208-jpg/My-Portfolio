@@ -3,7 +3,8 @@
 
   Stars twinkle in a few sizes. A handful of brighter ones carry a
   soft cross-glare. The field drifts a little with the mouse and
-  the scroll. A shooting star crosses now and then.
+  the scroll. A shooting star crosses every few seconds, and a few
+  firefly sparkles drift slowly across the screen.
 
   Grain stays in CSS. Reduced motion keeps the stars still.
 */
@@ -22,6 +23,7 @@ export function initBackground() {
 
   const ctx = canvas.getContext("2d");
   let stars = [];
+  let flies = [];
   let shooting = null;
   let nextShot = 0;
   let cssW = 0;
@@ -39,10 +41,27 @@ export function initBackground() {
     return isPhone() ? 72 : 128;
   }
 
+  function makeFlies() {
+    const count = isPhone() ? 6 : 9;
+    flies = [];
+    for (let i = 0; i < count; i++) {
+      flies.push({
+        x: Math.random() * cssW,
+        y: Math.random() * cssH,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: (Math.random() - 0.5) * 0.12,
+        r: 1.3 + Math.random() * 1.1,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.8 + Math.random() * 1.1,
+      });
+    }
+  }
+
   function makeStars() {
     const count = starCount();
     const bright = isPhone() ? 4 : 7;
     stars = [];
+    makeFlies();
 
     for (let i = 0; i < count; i++) {
       const roll = Math.random();
@@ -110,42 +129,78 @@ export function initBackground() {
   }
 
   function spawnShot(now) {
-    const fromLeft = Math.random() > 0.5;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 8.5 + Math.random() * 4;
     shooting = {
-      x: fromLeft ? -20 : cssW + 20,
-      y: cssH * (0.08 + Math.random() * 0.28),
-      vx: (fromLeft ? 1 : -1) * (7.5 + Math.random() * 3),
-      vy: 2.2 + Math.random() * 1.4,
+      x: cssW * (0.12 + Math.random() * 0.76),
+      y: cssH * (0.08 + Math.random() * 0.42),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
       life: 1,
     };
-    nextShot = now + 9000 + Math.random() * 8000;
+    nextShot = now + 2800 + Math.random() * 2600;
   }
 
   function drawShot() {
     if (!shooting) return;
     shooting.x += shooting.vx;
     shooting.y += shooting.vy;
-    shooting.life -= 0.018;
-    if (shooting.life <= 0 || shooting.y > cssH || shooting.x < -40 || shooting.x > cssW + 40) {
+    shooting.life -= 0.022;
+    if (
+      shooting.life <= 0 ||
+      shooting.y < -50 ||
+      shooting.y > cssH + 50 ||
+      shooting.x < -50 ||
+      shooting.x > cssW + 50
+    ) {
       shooting = null;
       return;
     }
 
-    const tail = 46;
-    const grad = ctx.createLinearGradient(
-      shooting.x,
-      shooting.y,
-      shooting.x - shooting.vx * 4,
-      shooting.y - shooting.vy * 4
-    );
-    grad.addColorStop(0, "rgba(255, 255, 255, " + (0.85 * shooting.life) + ")");
+    const tail = 62;
+    const mag = Math.hypot(shooting.vx, shooting.vy) || 1;
+    const tx = shooting.x - (shooting.vx / mag) * tail;
+    const ty = shooting.y - (shooting.vy / mag) * tail;
+    const grad = ctx.createLinearGradient(shooting.x, shooting.y, tx, ty);
+    grad.addColorStop(0, "rgba(255, 255, 255, " + (0.95 * shooting.life) + ")");
     grad.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.strokeStyle = grad;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(shooting.x, shooting.y);
-    ctx.lineTo(shooting.x - Math.sign(shooting.vx) * tail, shooting.y - tail * 0.28);
+    ctx.lineTo(tx, ty);
     ctx.stroke();
+
+    ctx.beginPath();
+    ctx.fillStyle = "rgba(255, 255, 255, " + (0.95 * shooting.life) + ")";
+    ctx.arc(shooting.x, shooting.y, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawFlies(now) {
+    for (let i = 0; i < flies.length; i++) {
+      const fly = flies[i];
+      fly.x += fly.vx;
+      fly.y += fly.vy;
+      if (fly.x < -8) fly.x = cssW + 8;
+      if (fly.x > cssW + 8) fly.x = -8;
+      if (fly.y < -8) fly.y = cssH + 8;
+      if (fly.y > cssH + 8) fly.y = -8;
+
+      const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.001 * fly.speed + fly.phase));
+      const glow = ctx.createRadialGradient(fly.x, fly.y, 0, fly.x, fly.y, 8);
+      glow.addColorStop(0, "rgba(255, 248, 230, " + (0.55 * twinkle) + ")");
+      glow.addColorStop(1, "rgba(255, 248, 230, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(fly.x, fly.y, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(255, 252, 245, " + (0.9 * twinkle) + ")";
+      ctx.arc(fly.x, fly.y, fly.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function draw(now) {
@@ -158,6 +213,7 @@ export function initBackground() {
     }
 
     if (!prefersReducedMotion()) {
+      drawFlies(now);
       if (!shooting && now > nextShot) spawnShot(now);
       drawShot();
     }
@@ -179,7 +235,7 @@ export function initBackground() {
       return;
     }
     running = true;
-    nextShot = performance.now() + 6000 + Math.random() * 5000;
+    nextShot = performance.now() + 1400 + Math.random() * 1600;
     requestAnimationFrame(loop);
   }
 

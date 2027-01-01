@@ -10,6 +10,7 @@ The real photos are already in this folder:
 | `highschool.jpg` | High school class group photo. Shown small in Education. |
 | `logos/camtech.png` | Official CamTech University seal, downloaded from camtech.edu.kh. |
 | `logos/ifl.png` | Official IFL lockup (RUPP seal and IFL wordmark), taken from the IFL Strategic Plan 2026–2030 cover linked on the official IFL page. The current IFL site does not publish a standalone logo file. |
+| `tech/*.svg` | Official tech logos from Simple Icons: HTML5, CSS3, JavaScript, Node.js, MySQL, Python, and PyTorch for the machine-learning item. |
 
 If a photo is missing or fails to load, the page falls back to a simple `placeholder-*.svg` drawing. Leave those SVG files in this folder.
 

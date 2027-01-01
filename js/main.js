@@ -9,7 +9,8 @@ import { initNameSparkle } from "./name-sparkle.js";
 import { initTerminal } from "./terminal.js";
 import { initTerminalWindow } from "./terminal-window.js";
 import { initBackground } from "./background.js";
-import { initReveal } from "./reveal.js";
+import { initReveal, initTimeline } from "./reveal.js";
+import { initMarquee } from "./marquee.js";
 
 function usePlaceholderIfMissing(img, placeholder) {
   if (!img) return;
@@ -60,4 +61,6 @@ initNameSwitch();
 initTerminalWindow();
 initTerminal();
 initReveal();
+initTimeline();
+initMarquee();
 initSchoolChips();

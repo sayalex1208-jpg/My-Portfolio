@@ -8,7 +8,7 @@ The blue **A** is a real `<button>`. You can drag it with a mouse or a finger, o
 
 While you drag, the letter follows the pointer with a spring. It tilts and stretches a little. If you let go too early, it springs back and the name stays the same. If the drag is long enough, the letter dissolves into small sparkles and re-forms as the other name.
 
-**ALEX** becomes **អេឡិច**, and every sentence on the page changes too. Drag the Khmer letter to switch back.
+**ALEX** becomes **អេឡិច**. Every translatable line scrambles through random Latin and Khmer characters, then settles on the new language from top to bottom in about half a second. Drag the Khmer letter to switch back.
 
 The chosen language is saved in `localStorage`, so a refresh keeps it. The page also sets `<html lang="en">` or `<html lang="km">`, which helps screen readers and tells the CSS to use the Khmer font.
 
@@ -48,7 +48,7 @@ The drawing loop uses `requestAnimationFrame`, which asks the browser to paint o
 
 The grain is an SVG noise filter laid over the whole page at low opacity. It does not catch clicks (`pointer-events: none`).
 
-The background is a quiet starry night. Stars twinkle in a few sizes. A handful of brighter ones have a soft cross-glare. The field drifts a little with the mouse and the scroll, and a shooting star crosses now and then. Phones get fewer stars.
+The background is a quiet starry night. Stars twinkle in a few sizes. A handful of brighter ones have a soft cross-glare. The field drifts a little with the mouse and the scroll. A shooting star crosses every few seconds, and a few firefly sparkles drift slowly across the screen. Phones get fewer stars and fireflies.
 
 Three very soft gray glows still drift behind the page, slowly enough that you mostly feel them rather than watch them.
 
@@ -62,6 +62,12 @@ The CamTech file came from camtech.edu.kh. The IFL site does not publish a stand
 
 The About paragraph now says Alex learns best by building. The Khmer version of that sentence is flagged in `js/strings.js` for Alex to review.
 
+## Below the terminal
+
+Each section label types itself out when it scrolls into view, with a blinking cursor, then the section content slides up. The education timeline line draws as you scroll, and each dot lights when the line reaches it. Project cards get a soft light sweep on hover or tap.
+
+Skills are a slow marquee of official logos from Simple Icons, saved in `images/tech/`. The logos stay light gray until hover or tap, then show their brand color. Simple Icons and Devicon have no generic machine-learning mark. The scikit-learn mark is a dense wordmark that does not read at this size, so that item uses the official PyTorch logo.
+
 ## Reduced motion
 
-If the visitor turns on “reduce motion” in their system settings, the falling letters, star twinkle, shooting stars, ripple, name sparkles, and drifting glow animations stop. The name switch, language toggle, terminal buttons, and the rest of the page still work.
+If the visitor turns on “reduce motion” in their system settings, the falling letters, star twinkle, shooting stars, fireflies, ripple, name sparkles, language scramble, section typing, and drifting glow animations stop. The language then swaps at once. The name switch, language toggle, terminal buttons, and the rest of the page still work.

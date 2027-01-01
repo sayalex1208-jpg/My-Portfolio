@@ -49,7 +49,7 @@
     IBM Plex Mono 400: terminal.
     display=swap keeps text visible while the fonts download.
   -->
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Inter:wght@400;500&family=Kantumruy+Pro:wght@400;700&family=Rubik:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Inter:wght@400;500;700&family=Kantumruy+Pro:wght@400;700&family=Rubik:wght@700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -175,7 +175,7 @@
 
     <!-- ========== ABOUT ========== -->
     <section class="section" id="about">
-      <h2 class="section-label"><span>01</span> / <span data-i18n="aboutTitle">about</span></h2>
+      <h2 class="section-label"><span class="label-text"><span>01</span> / <span data-i18n="aboutTitle">about</span></span><span class="label-cursor" aria-hidden="true"></span></h2>
       <div class="about-grid">
         <figure class="about-photo reveal">
           <img
@@ -209,7 +209,7 @@
 
     <!-- ========== WORK ========== -->
     <section class="section" id="work">
-      <h2 class="section-label"><span>02</span> / <span data-i18n="workTitle">work</span></h2>
+      <h2 class="section-label"><span class="label-text"><span>02</span> / <span data-i18n="workTitle">work</span></span><span class="label-cursor" aria-hidden="true"></span></h2>
       <ul class="project-list">
         <li class="project-card reveal">
           <span class="project-letter" lang="km" aria-hidden="true">ក</span>
@@ -238,24 +238,28 @@
 
     <!-- ========== HACKATHONS + EDUCATION ========== -->
     <section class="section" id="hackathons">
-      <h2 class="section-label"><span>03</span> / <span data-i18n="pathTitle">hackathons &amp; education</span></h2>
+      <h2 class="section-label"><span class="label-text"><span>03</span> / <span data-i18n="pathTitle">hackathons &amp; education</span></span><span class="label-cursor" aria-hidden="true"></span></h2>
       <div class="path-grid">
         <ol class="timeline reveal">
           <li>
             <span class="timeline-year">2019–2025</span>
+            <span class="timeline-dot" aria-hidden="true"></span>
             <!-- TODO: add high school name -->
             <p data-i18n="edu3">High school</p>
           </li>
           <li>
             <span class="timeline-year">2025</span>
+            <span class="timeline-dot" aria-hidden="true"></span>
             <p data-i18n="hack2">BacII national exam — Grade A</p>
           </li>
           <li>
             <span class="timeline-year">2026</span>
+            <span class="timeline-dot" aria-hidden="true"></span>
             <p data-i18n="hack1">AI in Motion Hackathon by FirstWave — Built M23 Cashew Advisor, a Khmer AI assistant for cashew farmers.</p>
           </li>
           <li id="education">
             <span class="timeline-year">2025–now</span>
+            <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-copy">
               <p data-i18n="edu1">Bachelor of Software Engineering, CamTech University</p>
               <span class="school-chip reveal">
@@ -265,6 +269,7 @@
           </li>
           <li>
             <span class="timeline-year">2025–now</span>
+            <span class="timeline-dot" aria-hidden="true"></span>
             <div class="timeline-copy">
               <p data-i18n="edu2">Bachelor of English, Institute of Foreign Languages, Royal University of Phnom Penh</p>
               <span class="school-chip reveal">
@@ -289,21 +294,40 @@
 
     <!-- ========== SKILLS ========== -->
     <section class="section" id="skills">
-      <h2 class="section-label"><span>04</span> / <span data-i18n="skillsTitle">skills</span></h2>
-      <ul class="skill-tags reveal">
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-        <li>Node.js</li>
-        <li>MySQL</li>
-        <li>Python</li>
-        <li>Machine learning</li>
-      </ul>
+      <h2 class="section-label"><span class="label-text"><span>04</span> / <span data-i18n="skillsTitle">skills</span></span><span class="label-cursor" aria-hidden="true"></span></h2>
+      <!--
+        Official logos from Simple Icons, saved in images/tech/.
+        Simple Icons and Devicon have no generic machine-learning mark.
+        The scikit-learn mark is a dense wordmark that does not read at this size,
+        so that item uses the official PyTorch logo.
+      -->
+      <div class="skill-marquee reveal" id="skill-marquee">
+        <div class="skill-track">
+          <ul class="skill-row">
+            <li class="skill-logo"><img src="images/tech/html5.svg" alt="" width="36" height="36"><span>HTML5</span></li>
+            <li class="skill-logo"><img src="images/tech/css3.svg" alt="" width="36" height="36"><span>CSS3</span></li>
+            <li class="skill-logo"><img src="images/tech/javascript.svg" alt="" width="36" height="36"><span>JavaScript</span></li>
+            <li class="skill-logo"><img src="images/tech/nodejs.svg" alt="" width="36" height="36"><span>Node.js</span></li>
+            <li class="skill-logo"><img src="images/tech/mysql.svg" alt="" width="36" height="36"><span>MySQL</span></li>
+            <li class="skill-logo"><img src="images/tech/python.svg" alt="" width="36" height="36"><span>Python</span></li>
+            <li class="skill-logo"><img src="images/tech/pytorch.svg" alt="" width="36" height="36"><span>Machine learning</span></li>
+          </ul>
+          <ul class="skill-row" aria-hidden="true">
+            <li class="skill-logo"><img src="images/tech/html5.svg" alt="" width="36" height="36"><span>HTML5</span></li>
+            <li class="skill-logo"><img src="images/tech/css3.svg" alt="" width="36" height="36"><span>CSS3</span></li>
+            <li class="skill-logo"><img src="images/tech/javascript.svg" alt="" width="36" height="36"><span>JavaScript</span></li>
+            <li class="skill-logo"><img src="images/tech/nodejs.svg" alt="" width="36" height="36"><span>Node.js</span></li>
+            <li class="skill-logo"><img src="images/tech/mysql.svg" alt="" width="36" height="36"><span>MySQL</span></li>
+            <li class="skill-logo"><img src="images/tech/python.svg" alt="" width="36" height="36"><span>Python</span></li>
+            <li class="skill-logo"><img src="images/tech/pytorch.svg" alt="" width="36" height="36"><span>Machine learning</span></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- ========== CONTACT ========== -->
     <section class="section section-contact" id="contact">
-      <h2 class="section-label"><span>05</span> / <span data-i18n="contactTitle">contact</span></h2>
+      <h2 class="section-label"><span class="label-text"><span>05</span> / <span data-i18n="contactTitle">contact</span></span><span class="label-cursor" aria-hidden="true"></span></h2>
       <p class="contact-lead reveal" data-i18n="contactLead">Want to build something together?</p>
       <p class="contact-warm reveal" data-i18n="contactWarm">Coffee's on me.</p>
       <!-- TODO: add email -->
