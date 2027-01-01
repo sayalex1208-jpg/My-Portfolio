@@ -1,0 +1,18 @@
+<!-- Abstract stand-in for the high school class photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Class photo placeholder">
+  <rect width="1200" height="900" fill="#132333"/>
+  <rect x="0" y="0" width="1200" height="280" fill="#1a3348"/>
+  <g fill="#243e56">
+    <circle cx="220" cy="520" r="48"/>
+    <circle cx="360" cy="500" r="48"/>
+    <circle cx="500" cy="530" r="48"/>
+    <circle cx="640" cy="505" r="48"/>
+    <circle cx="780" cy="525" r="48"/>
+    <circle cx="920" cy="500" r="48"/>
+    <circle cx="290" cy="680" r="48"/>
+    <circle cx="450" cy="670" r="48"/>
+    <circle cx="610" cy="690" r="48"/>
+    <circle cx="770" cy="675" r="48"/>
+    <circle cx="930" cy="685" r="48"/>
+  </g>
+</svg>

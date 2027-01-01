@@ -1,0 +1,8 @@
+<!-- Abstract stand-in for the studying photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-label="Studying photo placeholder">
+  <rect width="1200" height="900" fill="#132333"/>
+  <rect x="80" y="620" width="1040" height="180" rx="12" fill="#1c3348"/>
+  <circle cx="520" cy="340" r="130" fill="#243e56"/>
+  <rect x="430" y="470" width="280" height="160" rx="20" fill="#1c3348"/>
+  <rect x="700" y="560" width="220" height="16" rx="8" fill="#5AB0FF" opacity="0.4"/>
+</svg>

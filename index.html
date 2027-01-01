@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<!--
+  Say Alex's personal portfolio.
+  One long page: Home, About, Work, Contact.
+  Open this file in a browser, or serve the folder (see README.md).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Say Alex — Software Engineering student</title>
+  <meta name="description" content="Say Alex is a second-year Software Engineering student in Phnom Penh. Curious about everything, building what he learns.">
+  <meta name="theme-color" content="#0B1622">
+
+  <!-- Open Graph tags help the link look right when someone shares it. -->
+  <meta property="og:title" content="Say Alex — Software Engineering student">
+  <meta property="og:description" content="Curious about everything. Building what I learn. Software Engineering student in Phnom Penh.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sayalex1208-jpg.github.io/My-Portfolio/">
+  <meta property="og:image" content="https://sayalex1208-jpg.github.io/My-Portfolio/images/me.jpg">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="km_KH">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!--
+    Read the saved language before the page paints, so a Khmer visitor
+    does not see a flash of English first.
+  -->
+  <script>
+    try {
+      if (localStorage.getItem("say-alex-lang") === "km") {
+        document.documentElement.lang = "km";
+        document.documentElement.classList.add("lang-km");
+      }
+    } catch (err) {
+      /* Private mode can block localStorage. English is a fine fallback. */
+    }
+    document.documentElement.classList.add("js");
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!--
+    Rubik 700: English name.
+    Kantumruy Pro 400/700: all Khmer text, including the Khmer name.
+    Inter 400/500: English body.
+    IBM Plex Mono 400: terminal.
+    display=swap keeps text visible while the fonts download.
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Inter:wght@400;500&family=Kantumruy+Pro:wght@400;700&family=Rubik:wght@700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <!-- Soft drifting glows, film grain, and glitter are drawn by CSS + background.js. -->
+  <div class="atmosphere" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="glow glow-c"></div>
+    <div class="glitter" id="glitter"></div>
+    <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+      <filter id="grain-filter">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"></feTurbulence>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain-filter)"></rect>
+    </svg>
+  </div>
+
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-mark" href="#home">Alex</a>
+      <ul class="nav-links">
+        <li><a href="#home" data-i18n="navHome">Home</a></li>
+        <li><a href="#about" data-i18n="navAbout">About</a></li>
+        <li><a href="#work" data-i18n="navWork">Work</a></li>
+        <li><a href="#contact" data-i18n="navContact">Contact</a></li>
+      </ul>
+      <!-- Fallback language switch, in case someone does not drag the A. -->
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-pressed="false">
+        <span class="lang-en">EN</span>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <span class="lang-km">ខ្មែរ</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ========== HOME / HERO ========== -->
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="hero-hi" data-i18n="heroHi">Hi, I'm</p>
+
+        <!--
+          The first letter is a button. Drag it, or press Enter / Space,
+          to switch between ALEX and អេឡិច.
+          In Khmer, អ and the vowel េ are one cluster, so អេ is the blue part.
+        -->
+        <h1 class="hero-name">
+          <span class="name-en">
+            <button class="name-letter" id="name-letter-en" type="button" aria-label="Switch to Khmer. Drag the A, or press Enter.">A</button><span class="name-rest">LEX</span>
+          </span>
+          <span class="name-km" lang="km">
+            <button class="name-letter" id="name-letter-km" type="button" aria-label="ប្តូរទៅភាសាអង់គ្លេស។ អូសអក្សរ អេ ឬចុច Enter។">អេ</button><span class="name-rest">ឡិច</span>
+          </span>
+        </h1>
+
+        <p class="drag-hint" data-i18n="dragHint">drag the A</p>
+        <p class="hero-tagline" data-i18n="heroTagline">Curious about everything. Building what I learn.</p>
+        <p class="hero-place" data-i18n="heroPlace">Software Engineering student in Phnom Penh.</p>
+      </div>
+
+      <div class="hero-terminal">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <span class="terminal-dots" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </span>
+            <span class="terminal-title">alex@phnom-penh: ~</span>
+          </div>
+
+          <!--
+            Baby photo sits underneath. The canvas draws the current photo
+            on top. When cells fall out, the baby photo shows through.
+          -->
+          <div class="terminal-stage" id="photo-stage">
+            <img
+              class="baby-photo"
+              id="baby-photo"
+              src="images/baby.jpg"
+              alt=""
+              width="720"
+              height="960"
+              decoding="async"
+            >
+            <canvas id="photo-canvas" aria-hidden="true"></canvas>
+            <!-- Screen readers still get a real description of the portrait. -->
+            <img
+              class="photo-fallback"
+              id="photo-fallback"
+              src="images/me.jpg"
+              alt="Portrait of Say Alex"
+              width="720"
+              height="960"
+              data-i18n-alt="altMe"
+            >
+            <p class="baby-label" id="baby-label" hidden>alex v0.1</p>
+          </div>
+
+          <p class="terminal-prompt">
+            <span class="prompt-path">alex@phnom-penh:~$</span>
+            <span class="prompt-coffee">brewing coffee...</span>
+            <span class="prompt-cursor" aria-hidden="true"></span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ABOUT ========== -->
+    <section class="section" id="about">
+      <h2 class="section-title" data-i18n="aboutTitle">About</h2>
+      <div class="about-grid">
+        <figure class="about-photo reveal">
+          <img
+            src="images/studying.jpg"
+            alt="Say Alex writing at a desk"
+            width="1200"
+            height="899"
+            loading="lazy"
+            decoding="async"
+            data-i18n-alt="altStudying"
+          >
+        </figure>
+        <div class="about-copy reveal">
+          <p data-i18n="aboutBody">I'm a second-year Software Engineering student at CamTech University, and I'm also studying English at the Institute of Foreign Languages, Royal University of Phnom Penh. I'm curious about everything, so I learn by building: smart building systems, a Khmer letter game, and an AI that reads Cambodian license plates. Right now I'm diving into machine learning.</p>
+          <div class="coffee-note">
+            <img
+              src="images/coffee.jpg"
+              alt="Iced coffee by a window"
+              width="750"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+              data-i18n-alt="altCoffee"
+            >
+            <p data-i18n="aboutCoffee">Usually found with an iced coffee, watching more than talking.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== WORK ========== -->
+    <section class="section" id="work">
+      <h2 class="section-title" data-i18n="workTitle">Work</h2>
+      <ul class="project-list">
+        <li class="project-card reveal">
+          <span class="project-letter" lang="km" aria-hidden="true">ក</span>
+          <div>
+            <h3>Building Management System</h3>
+            <p data-i18n="project1">A backend and simulation that monitors and controls a building.</p>
+            <a href="https://github.com/sayalex1208-jpg/Building-management-system" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </li>
+        <li class="project-card reveal">
+          <span class="project-letter" lang="km" aria-hidden="true">ខ</span>
+          <div>
+            <h3>Khmer Letter Game</h3>
+            <p data-i18n="project2">A game that helps people learn the Khmer alphabet.</p>
+          </div>
+        </li>
+        <li class="project-card reveal">
+          <span class="project-letter" lang="km" aria-hidden="true">គ</span>
+          <div>
+            <h3>Khmer License Plate Reader</h3>
+            <p data-i18n="project3">An AI model that detects Cambodian license plates and reads them.</p>
+          </div>
+        </li>
+        <li class="project-card reveal">
+          <span class="project-letter" lang="km" aria-hidden="true">ឃ</span>
+          <div>
+            <h3>M23 Cashew Advisor</h3>
+            <p data-i18n="project4">A Khmer AI assistant that answers cashew farmers' questions and checks crop photos for pests and diseases.</p>
+            <a href="https://github.com/sayalex1208-jpg/m23-cashew-advisor-ver2" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ========== HACKATHONS ========== -->
+    <section class="section" id="hackathons">
+      <h2 class="section-title" data-i18n="hackTitle">Hackathons &amp; achievements</h2>
+      <ul class="plain-list reveal">
+        <li data-i18n="hack1">AI in Motion Hackathon by FirstWave — Built M23 Cashew Advisor, a Khmer AI assistant for cashew farmers.</li>
+        <li data-i18n="hack2">BacII national exam — Grade A, 2025</li>
+      </ul>
+    </section>
+
+    <!-- ========== EDUCATION ========== -->
+    <section class="section" id="education">
+      <h2 class="section-title" data-i18n="eduTitle">Education</h2>
+      <div class="edu-grid">
+        <ul class="plain-list reveal">
+          <li data-i18n="edu1">Bachelor of Software Engineering, CamTech University, 2025–present</li>
+          <li data-i18n="edu2">Bachelor of English, Institute of Foreign Languages, Royal University of Phnom Penh, 2025–present</li>
+          <!-- TODO: add high school name -->
+          <li data-i18n="edu3">High school, 2019–2025, BacII Grade A</li>
+        </ul>
+        <figure class="edu-photo reveal">
+          <img
+            src="images/highschool.jpg"
+            alt="High school class photo"
+            width="1200"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            data-i18n-alt="altHighschool"
+          >
+        </figure>
+      </div>
+    </section>
+
+    <!-- ========== SKILLS ========== -->
+    <section class="section" id="skills">
+      <h2 class="section-title" data-i18n="skillsTitle">Skills</h2>
+      <ul class="skill-tags reveal">
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Node.js</li>
+        <li>MySQL</li>
+        <li>Python</li>
+        <li>Machine learning</li>
+      </ul>
+    </section>
+
+    <!-- ========== CONTACT ========== -->
+    <section class="section section-contact" id="contact">
+      <h2 class="section-title" data-i18n="contactTitle">Contact</h2>
+      <p class="contact-lead reveal" data-i18n="contactLead">Want to build something together?</p>
+      <!-- TODO: add email -->
+      <p class="reveal">
+        <a class="contact-link" href="https://github.com/sayalex1208-jpg" target="_blank" rel="noopener noreferrer">github.com/sayalex1208-jpg</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer">Made in Cambodia by Say Alex</p>
+  </footer>
+
+  <!-- type="module" lets us split the JavaScript into small files. -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

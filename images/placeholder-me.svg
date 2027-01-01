@@ -1,0 +1,8 @@
+<!-- Abstract stand-in for the terminal portrait. Not a real person. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" role="img" aria-label="Portrait placeholder">
+  <rect width="720" height="960" fill="#132333"/>
+  <circle cx="360" cy="340" r="150" fill="#1c3348"/>
+  <ellipse cx="360" cy="760" rx="230" ry="210" fill="#1c3348"/>
+  <circle cx="360" cy="340" r="118" fill="#243e56"/>
+  <rect x="250" y="300" width="220" height="18" rx="9" fill="#5AB0FF" opacity="0.35"/>
+</svg>

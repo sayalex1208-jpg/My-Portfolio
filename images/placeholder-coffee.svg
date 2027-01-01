@@ -1,0 +1,8 @@
+<!-- Abstract stand-in for the iced coffee photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1000" role="img" aria-label="Coffee photo placeholder">
+  <rect width="750" height="1000" fill="#132333"/>
+  <rect x="0" y="0" width="750" height="420" fill="#1a2c3c"/>
+  <rect x="250" y="280" width="250" height="420" rx="28" fill="#3a2a1c"/>
+  <ellipse cx="375" cy="280" rx="125" ry="36" fill="#C8925A" opacity="0.7"/>
+  <rect x="0" y="760" width="750" height="240" fill="#241c16"/>
+</svg>
