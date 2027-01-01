@@ -56,12 +56,12 @@
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
-  <!-- Soft drifting glows, film grain, and glitter are drawn by CSS + background.js. -->
+  <!-- Starry night, film grain, and a few soft glows. Drawn by CSS + background.js. -->
   <div class="atmosphere" aria-hidden="true">
     <div class="glow glow-a"></div>
     <div class="glow glow-b"></div>
     <div class="glow glow-c"></div>
-    <div class="glitter" id="glitter"></div>
+    <canvas class="starfield" id="starfield"></canvas>
     <svg class="grain" xmlns="http://www.w3.org/2000/svg">
       <filter id="grain-filter">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"></feTurbulence>
@@ -99,14 +99,18 @@
           to switch between ALEX and អេឡិច.
           In Khmer, អ and the vowel េ are one cluster, so អេ is the blue part.
         -->
-        <h1 class="hero-name">
-          <span class="name-en">
-            <button class="name-letter" id="name-letter-en" type="button" aria-label="Switch to Khmer. Drag the A, or press Enter.">A</button><span class="name-rest">LEX</span>
-          </span>
-          <span class="name-km" lang="km">
-            <button class="name-letter" id="name-letter-km" type="button" aria-label="ប្តូរទៅភាសាអង់គ្លេស។ អូសអក្សរ អេ ឬចុច Enter។">អេ</button><span class="name-rest">ឡិច</span>
-          </span>
-        </h1>
+        <div class="name-wrap">
+          <h1 class="hero-name">
+            <span class="name-en">
+              <button class="name-letter" id="name-letter-en" type="button" aria-label="Switch to Khmer. Drag the A, or press Enter.">A</button><span class="name-rest">LEX</span>
+            </span>
+            <span class="name-km" lang="km">
+              <button class="name-letter" id="name-letter-km" type="button" aria-label="ប្តូរទៅភាសាអង់គ្លេស។ អូសអក្សរ អេ ឬចុច Enter។">អេ</button><span class="name-rest">ឡិច</span>
+            </span>
+          </h1>
+          <!-- White sparkles that sit on the edges of ALEX / អេឡិច. Decorative only. -->
+          <canvas class="name-sparkle" id="name-sparkle" aria-hidden="true"></canvas>
+        </div>
 
         <p class="drag-hint">
           <!-- Hand-drawn curve whose tip points up at the blue A. Decorative only. -->
@@ -120,12 +124,21 @@
         <p class="hero-place" data-i18n="heroPlace">Software Engineering student in Phnom Penh.</p>
       </div>
 
-      <div class="hero-terminal">
-        <div class="terminal">
-          <div class="terminal-bar">
-            <span class="terminal-dots" aria-hidden="true">
-              <i></i><i></i><i></i>
-            </span>
+      <div class="hero-terminal" id="hero-terminal">
+        <div class="terminal-backdrop" id="terminal-backdrop" hidden></div>
+        <div class="terminal" id="terminal-window">
+          <div class="terminal-bar" id="terminal-bar">
+            <div class="terminal-dots" role="group" aria-label="Terminal window">
+              <button class="tl tl-close" id="term-close" type="button" data-i18n-aria="termClose" aria-label="Close terminal">
+                <span aria-hidden="true">×</span>
+              </button>
+              <button class="tl tl-min" id="term-min" type="button" data-i18n-aria="termMin" aria-label="Minimize terminal">
+                <span aria-hidden="true">−</span>
+              </button>
+              <button class="tl tl-zoom" id="term-zoom" type="button" data-i18n-aria="termZoom" aria-label="Zoom terminal">
+                <span aria-hidden="true">+</span>
+              </button>
+            </div>
             <span class="terminal-title">alex@phnom-penh: ~</span>
           </div>
 
@@ -153,6 +166,10 @@
             <span class="prompt-cursor" aria-hidden="true"></span>
           </p>
         </div>
+        <button class="terminal-reopen" id="terminal-reopen" type="button" hidden>
+          <span class="terminal-reopen-icon" aria-hidden="true"></span>
+          <span data-i18n="openTerminal">open terminal</span>
+        </button>
       </div>
     </section>
 
@@ -172,7 +189,8 @@
           >
         </figure>
         <div class="about-copy reveal">
-          <p data-i18n="aboutBody">I'm a second-year Software Engineering student at CamTech University, and I'm also studying English at the Institute of Foreign Languages, Royal University of Phnom Penh. I'm curious about everything, so I learn by building: smart building systems, a Khmer letter game, and an AI that reads Cambodian license plates. Right now I'm diving into machine learning.</p>
+          <!-- Khmer wording for the learning sentence is flagged for Alex to review. -->
+          <p data-i18n="aboutBody">I'm a second-year Software Engineering student at CamTech University, and I'm also studying English at the Institute of Foreign Languages, Royal University of Phnom Penh. I'm curious about everything. So I learn best by building, turning whatever I'm curious about into something that works. Right now I'm diving into machine learning.</p>
           <div class="coffee-note">
             <img
               src="images/coffee.jpg"
@@ -238,11 +256,21 @@
           </li>
           <li id="education">
             <span class="timeline-year">2025–now</span>
-            <p data-i18n="edu1">Bachelor of Software Engineering, CamTech University</p>
+            <div class="timeline-copy">
+              <p data-i18n="edu1">Bachelor of Software Engineering, CamTech University</p>
+              <span class="school-chip reveal">
+                <img src="images/logos/camtech.png" alt="CamTech University logo" width="44" height="44" data-i18n-alt="altCamtech">
+              </span>
+            </div>
           </li>
           <li>
             <span class="timeline-year">2025–now</span>
-            <p data-i18n="edu2">Bachelor of English, Institute of Foreign Languages, Royal University of Phnom Penh</p>
+            <div class="timeline-copy">
+              <p data-i18n="edu2">Bachelor of English, Institute of Foreign Languages, Royal University of Phnom Penh</p>
+              <span class="school-chip reveal">
+                <img src="images/logos/ifl.png" alt="Institute of Foreign Languages logo" width="88" height="44" data-i18n-alt="altIfl">
+              </span>
+            </div>
           </li>
         </ol>
         <figure class="edu-photo reveal">

@@ -20,7 +20,7 @@ export const STRINGS = {
     heroPlace: "Software Engineering student in Phnom Penh.",
     aboutTitle: "about",
     aboutBody:
-      "I'm a second-year Software Engineering student at CamTech University, and I'm also studying English at the Institute of Foreign Languages, Royal University of Phnom Penh. I'm curious about everything, so I learn by building: smart building systems, a Khmer letter game, and an AI that reads Cambodian license plates. Right now I'm diving into machine learning.",
+      "I'm a second-year Software Engineering student at CamTech University, and I'm also studying English at the Institute of Foreign Languages, Royal University of Phnom Penh. I'm curious about everything. So I learn best by building, turning whatever I'm curious about into something that works. Right now I'm diving into machine learning.",
     aboutCoffee: "Usually found with an iced coffee, watching more than talking.",
     workTitle: "work",
     project1: "A backend and simulation that monitors and controls a building.",
@@ -43,8 +43,15 @@ export const STRINGS = {
     altStudying: "Say Alex writing at a desk",
     altCoffee: "Iced coffee by a window",
     altHighschool: "High school class photo",
+    altCamtech: "CamTech University logo",
+    altIfl: "Institute of Foreign Languages logo",
     nameButtonEn: "Switch to Khmer. Drag the A, or press Enter.",
     nameButtonKm: "Switch to English. Drag the Khmer letter, or press Enter.",
+    termClose: "Close terminal",
+    termMin: "Minimize terminal",
+    termZoom: "Zoom terminal",
+    termRestore: "Restore terminal",
+    openTerminal: "open terminal",
   },
 
   km: {
@@ -58,8 +65,9 @@ export const STRINGS = {
     heroTagline: "ចង់ដឹងពីគ្រប់យ៉ាង។ សាងសង់អ្វីដែលខ្ញុំរៀន។",
     heroPlace: "និស្សិតវិស្វកម្មសូហ្វវែរ នៅភ្នំពេញ។",
     aboutTitle: "អំពីខ្ញុំ",
+    // REVIEW: Alex should check this Khmer sentence before publishing.
     aboutBody:
-      "ខ្ញុំជានិស្សិតឆ្នាំទី២ ផ្នែកវិស្វកម្មសូហ្វវែរ នៅសាកលវិទ្យាល័យ CamTech ហើយខ្ញុំក៏កំពុងរៀនភាសាអង់គ្លេស នៅវិទ្យាស្ថានភាសាបរទេស នៃសាកលវិទ្យាល័យភូមិន្ទភ្នំពេញផងដែរ។ ខ្ញុំចង់ដឹងពីគ្រប់យ៉ាង ដូច្នេះខ្ញុំរៀនតាមរយៈការបង្កើត៖ ប្រព័ន្ធអគារឆ្លាតវៃ ល្បែងអក្សរខ្មែរ និង AI ដែលអានស្លាកលេខឡាននៅកម្ពុជា។ ឥឡូវនេះ ខ្ញុំកំពុងសិក្សាស៊ីជម្រៅពី machine learning។",
+      "ខ្ញុំជានិស្សិតឆ្នាំទី២ ផ្នែកវិស្វកម្មសូហ្វវែរ នៅសាកលវិទ្យាល័យ CamTech ហើយខ្ញុំក៏កំពុងរៀនភាសាអង់គ្លេស នៅវិទ្យាស្ថានភាសាបរទេស នៃសាកលវិទ្យាល័យភូមិន្ទភ្នំពេញផងដែរ។ ខ្ញុំចង់ដឹងពីគ្រប់យ៉ាង។ ដូច្នេះខ្ញុំរៀនបានល្អបំផុតតាមរយៈការបង្កើត ដោយបម្លែងអ្វីដែលខ្ញុំចង់ដឹងឱ្យទៅជាអ្វីដែលដំណើរការបាន។ ឥឡូវនេះ ខ្ញុំកំពុងសិក្សាស៊ីជម្រៅពី machine learning។",
     aboutCoffee: "ជាធម្មតា គេឃើញខ្ញុំជាមួយកាហ្វេទឹកកក មើលច្រើនជាងនិយាយ។",
     workTitle: "ការងារ",
     project1: "ប្រព័ន្ធ backend និងការក្លែងធ្វើ ដែលតាមដាន និងគ្រប់គ្រងអគារ។",
@@ -82,7 +90,14 @@ export const STRINGS = {
     altStudying: "Say Alex កំពុងសរសេរនៅតុ",
     altCoffee: "កាហ្វេទឹកកកនៅក្បែរបង្អួច",
     altHighschool: "រូបថតថ្នាក់វិទ្យាល័យ",
+    altCamtech: "និមិត្តសញ្ញាសាកលវិទ្យាល័យ CamTech",
+    altIfl: "និមិត្តសញ្ញាវិទ្យាស្ថានភាសាបរទេស",
     nameButtonEn: "ប្តូរទៅភាសាខ្មែរ។ អូសអក្សរ A ឬចុច Enter។",
     nameButtonKm: "ប្តូរទៅភាសាអង់គ្លេស។ អូសអក្សរ អេ ឬចុច Enter។",
+    termClose: "បិទផ្ទាំង terminal",
+    termMin: "បង្រួមផ្ទាំង terminal",
+    termZoom: "ពង្រីកផ្ទាំង terminal",
+    termRestore: "បើកផ្ទាំង terminal វិញ",
+    openTerminal: "បើក terminal",
   },
 };

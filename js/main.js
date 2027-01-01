@@ -5,7 +5,9 @@
 
 import { applyLanguage, getSavedLanguage } from "./i18n.js";
 import { initNameSwitch } from "./name-switch.js";
+import { initNameSparkle } from "./name-sparkle.js";
 import { initTerminal } from "./terminal.js";
+import { initTerminalWindow } from "./terminal-window.js";
 import { initBackground } from "./background.js";
 import { initReveal } from "./reveal.js";
 
@@ -34,9 +36,28 @@ function initPhotoFallbacks() {
   usePlaceholderIfMissing(document.querySelector(".edu-photo img"), "images/placeholder-highschool.svg");
 }
 
+function initSchoolChips() {
+  document.querySelectorAll(".school-chip").forEach(function (chip) {
+    chip.addEventListener("pointerdown", function () {
+      chip.classList.add("is-tapped");
+    });
+    chip.addEventListener("pointerup", function () {
+      window.setTimeout(function () {
+        chip.classList.remove("is-tapped");
+      }, 420);
+    });
+    chip.addEventListener("pointerleave", function () {
+      chip.classList.remove("is-tapped");
+    });
+  });
+}
+
 applyLanguage(getSavedLanguage());
 initPhotoFallbacks();
 initBackground();
+initNameSparkle();
 initNameSwitch();
+initTerminalWindow();
 initTerminal();
 initReveal();
+initSchoolChips();

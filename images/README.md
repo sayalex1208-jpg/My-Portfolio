@@ -8,6 +8,8 @@ The real photos are already in this folder:
 | `studying.jpg` | Photo of Alex writing / learning. Used in the About section. |
 | `coffee.jpg` | Iced coffee by a window. Shown small next to a personal line in About. |
 | `highschool.jpg` | High school class group photo. Shown small in Education. |
+| `logos/camtech.png` | Official CamTech University seal, downloaded from camtech.edu.kh. |
+| `logos/ifl.png` | Official IFL lockup (RUPP seal and IFL wordmark), taken from the IFL Strategic Plan 2026–2030 cover linked on the official IFL page. The current IFL site does not publish a standalone logo file. |
 
 If a photo is missing or fails to load, the page falls back to a simple `placeholder-*.svg` drawing. Leave those SVG files in this folder.
 

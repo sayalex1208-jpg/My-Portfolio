@@ -1,19 +1,18 @@
 /*
   The signature interaction: drag the blue letter to switch names.
 
-  English: A is blue, the rest of ALEX is cream.
-  Khmer:   អេ is blue (អ and the vowel េ are one cluster), then ឡិច.
-
-  While dragging, the letter follows the pointer with a little
-  stretch and tilt. On release it springs home, a still-water
-  ripple spreads out, and the whole site changes language.
+  While dragging, the letter follows the pointer with a spring,
+  a slight tilt, and a stretch. If the drag is long enough, the
+  letter dissolves into sparkles and re-forms as the other name,
+  with the still-water ripple. A short drag springs back.
 
   Keyboard: the letter is a real button. Enter or Space toggles.
 */
 
 import { toggleLanguage } from "./i18n.js";
 
-const DRAG_THRESHOLD = 18;
+const DRAG_THRESHOLD = 28;
+const CLICK_SLOP = 6;
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,10 +23,17 @@ function visibleLetter() {
   return document.getElementById(lang === "km" ? "name-letter-km" : "name-letter-en");
 }
 
+function letterCenter(el) {
+  const box = el.getBoundingClientRect();
+  return {
+    x: box.left + box.width / 2,
+    y: box.top + box.height / 2,
+  };
+}
+
 function spawnRipple(x, y) {
   if (prefersReducedMotion()) return;
 
-  // Three rings, a little apart, feel more like water than one circle.
   [0, 140, 280].forEach(function (delay) {
     window.setTimeout(function () {
       const ring = document.createElement("span");
@@ -42,12 +48,63 @@ function spawnRipple(x, y) {
   });
 }
 
-function letterCenter(el) {
-  const box = el.getBoundingClientRect();
-  return {
-    x: box.left + box.width / 2,
-    y: box.top + box.height / 2,
-  };
+function spawnSpark(x, y, tx, ty) {
+  const spark = document.createElement("span");
+  spark.className = "name-bit";
+  spark.style.left = x + "px";
+  spark.style.top = y + "px";
+  spark.style.setProperty("--dx", tx - x + "px");
+  spark.style.setProperty("--dy", ty - y + "px");
+  document.body.appendChild(spark);
+  spark.addEventListener("animationend", function () {
+    spark.remove();
+  });
+}
+
+function dissolveAndReform(fromLetter) {
+  const start = letterCenter(fromLetter);
+  fromLetter.classList.add("is-dissolving");
+
+  if (!prefersReducedMotion()) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (Math.PI * 2 * i) / 16;
+      const dist = 18 + Math.random() * 22;
+      spawnSpark(
+        start.x,
+        start.y,
+        start.x + Math.cos(angle) * dist,
+        start.y + Math.sin(angle) * dist
+      );
+    }
+  }
+
+  window.setTimeout(function () {
+    toggleLanguage();
+    const next = visibleLetter();
+    if (!next) return;
+    next.classList.add("is-forming");
+    const end = letterCenter(next);
+
+    if (!prefersReducedMotion()) {
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16;
+        const dist = 16 + Math.random() * 20;
+        spawnSpark(
+          end.x + Math.cos(angle) * dist,
+          end.y + Math.sin(angle) * dist,
+          end.x,
+          end.y
+        );
+      }
+    }
+
+    spawnRipple(end.x, end.y);
+    window.setTimeout(function () {
+      next.classList.remove("is-forming");
+      fromLetter.classList.remove("is-dissolving");
+      fromLetter.style.transform = "";
+    }, prefersReducedMotion() ? 0 : 420);
+  }, prefersReducedMotion() ? 0 : 220);
 }
 
 function switchWithRipple(letter) {
@@ -58,43 +115,81 @@ function switchWithRipple(letter) {
 
 function bindLetter(letter) {
   let dragging = false;
+  let pointerId = null;
   let startX = 0;
   let startY = 0;
+  let targetX = 0;
+  let targetY = 0;
+  let x = 0;
+  let y = 0;
+  let vx = 0;
+  let vy = 0;
   let moved = 0;
-  let pointerId = null;
+  let frame = 0;
+  let settling = false;
+
+  function paint() {
+    const tilt = Math.max(-14, Math.min(14, x * 0.08 + vx * 0.4));
+    const stretch = 1 + Math.min(Math.hypot(x, y) / 240, 0.2);
+    const squash = 1 - Math.min(Math.hypot(x, y) / 460, 0.1);
+    letter.style.transform =
+      "translate(" + x + "px, " + y + "px) rotate(" + tilt + "deg) scale(" + stretch + ", " + squash + ")";
+  }
+
+  function tick() {
+    const goalX = dragging ? targetX : 0;
+    const goalY = dragging ? targetY : 0;
+    vx += (goalX - x) * 0.18;
+    vy += (goalY - y) * 0.18;
+    vx *= 0.72;
+    vy *= 0.72;
+    x += vx;
+    y += vy;
+    paint();
+
+    const stillMoving = Math.hypot(goalX - x, goalY - y) > 0.4 || Math.hypot(vx, vy) > 0.3;
+    if (dragging || (settling && stillMoving)) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      frame = 0;
+      settling = false;
+      letter.style.transform = "";
+    }
+  }
+
+  function startSpring() {
+    if (prefersReducedMotion() || frame) return;
+    frame = requestAnimationFrame(tick);
+  }
 
   letter.addEventListener("pointerdown", function (event) {
-    // Only the main button / touch / pen.
     if (event.button !== undefined && event.button !== 0) return;
 
     dragging = true;
+    settling = false;
     moved = 0;
     startX = event.clientX;
     startY = event.clientY;
+    targetX = 0;
+    targetY = 0;
     pointerId = event.pointerId;
     letter.classList.add("is-dragging");
-    letter.classList.remove("is-springing");
     letter.setPointerCapture(event.pointerId);
+    startSpring();
   });
 
   letter.addEventListener("pointermove", function (event) {
     if (!dragging || event.pointerId !== pointerId) return;
 
-    const dx = event.clientX - startX;
-    const dy = event.clientY - startY;
-    moved = Math.hypot(dx, dy);
+    targetX = event.clientX - startX;
+    targetY = event.clientY - startY;
+    moved = Math.hypot(targetX, targetY);
 
     if (prefersReducedMotion()) {
-      letter.style.transform = "translate(" + dx + "px, " + dy + "px)";
-      return;
+      x = targetX;
+      y = targetY;
+      letter.style.transform = "translate(" + x + "px, " + y + "px)";
     }
-
-    // Rubber-band: farther drag = more stretch and a small tilt.
-    const stretch = 1 + Math.min(moved / 220, 0.22);
-    const squash = 1 - Math.min(moved / 420, 0.12);
-    const tilt = Math.max(-14, Math.min(14, dx * 0.08));
-    letter.style.transform =
-      "translate(" + dx + "px, " + dy + "px) rotate(" + tilt + "deg) scale(" + stretch + ", " + squash + ")";
   });
 
   function endDrag(event) {
@@ -102,30 +197,38 @@ function bindLetter(letter) {
     dragging = false;
     letter.classList.remove("is-dragging");
 
-    const shouldSwitch = moved >= DRAG_THRESHOLD || moved < 4;
+    if (moved >= DRAG_THRESHOLD) {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      dissolveAndReform(letter);
+      return;
+    }
 
-    letter.classList.add("is-springing");
-    letter.style.transform = "translate(0, 0) rotate(0deg) scale(1, 1)";
-
-    const finish = function () {
-      letter.classList.remove("is-springing");
+    if (moved <= CLICK_SLOP) {
       letter.style.transform = "";
-      if (shouldSwitch) {
-        switchWithRipple(visibleLetter() || letter);
-      }
-    };
+      x = 0;
+      y = 0;
+      vx = 0;
+      vy = 0;
+      switchWithRipple(letter);
+      return;
+    }
 
+    // Released too early: spring home and keep the current name.
+    settling = true;
+    targetX = 0;
+    targetY = 0;
     if (prefersReducedMotion()) {
-      finish();
+      letter.style.transform = "";
+      settling = false;
     } else {
-      window.setTimeout(finish, 280);
+      startSpring();
     }
   }
 
   letter.addEventListener("pointerup", endDrag);
   letter.addEventListener("pointercancel", endDrag);
 
-  // Enter / Space: a keyboard alternative to dragging.
   letter.addEventListener("keydown", function (event) {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -144,11 +247,8 @@ export function initNameSwitch() {
   if (toggle) {
     toggle.addEventListener("click", function () {
       const letter = visibleLetter();
-      if (letter) {
-        switchWithRipple(letter);
-      } else {
-        toggleLanguage();
-      }
+      if (letter) switchWithRipple(letter);
+      else toggleLanguage();
     });
   }
 }

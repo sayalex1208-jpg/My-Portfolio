@@ -46,6 +46,13 @@ export function applyLanguage(lang) {
     }
   });
 
+  document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+    const key = el.getAttribute("data-i18n-aria");
+    if (pack[key]) {
+      el.setAttribute("aria-label", pack[key]);
+    }
+  });
+
   const enButton = document.getElementById("name-letter-en");
   const kmButton = document.getElementById("name-letter-km");
   if (enButton) enButton.setAttribute("aria-label", pack.nameButtonEn);
@@ -61,6 +68,7 @@ export function applyLanguage(lang) {
   }
 
   saveLanguage(lang);
+  document.dispatchEvent(new CustomEvent("languagechange", { detail: { lang: lang } }));
 }
 
 export function toggleLanguage() {

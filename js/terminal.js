@@ -1,24 +1,24 @@
 /*
   Terminal photo effect.
 
-  The portrait is drawn on a canvas. When the pointer moves over it,
-  a soft round brush opens a hole. Large cyan ASCII letters fall out
-  of that hole. Inside the hole you see the dark terminal, with a
-  faint ASCII drawing of the same selfie underneath.
+  The portrait is drawn on a canvas. A touch or hover starts a break
+  at that point, and the hole spreads outward. Large glowing letters
+  fall with gravity, drift, spin, bounce, and settle at the bottom.
+  When the photo heals, the letters fly back to their places.
 
-  The hole slowly heals, and the photo comes back.
+  Inside the hole you see the dark terminal, with a faint ASCII
+  drawing of the same selfie underneath.
 
   If me.jpg fails to load, we draw the placeholder SVG instead.
 */
 
 const CELL = 17;
-const BRUSH = 64;
+const BRUSH = 78;
 const MAX_PARTICLES = 240;
 const HEAL_AFTER_MS = 2400;
-const HEAL_FADE_MS = 800;
 const ASCII = " .:-=+*#%@";
 const HOLE_BG = "#0d1a27";
-const GLYPH_COLOR = "#7FE3FF";
+const COLORS = ["#4ADE80", "#5AB0FF", "#F87171", "#FACC15", "#7FE3FF"];
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,7 +43,6 @@ function loadImage(src, fallback) {
 }
 
 function coverDraw(ctx, img, w, h) {
-  // Same idea as CSS object-fit: cover. The photo fills the stage.
   const scale = Math.max(w / img.width, h / img.height);
   const dw = img.width * scale;
   const dh = img.height * scale;
@@ -61,10 +60,8 @@ export function initTerminal() {
   const ctx = canvas.getContext("2d");
   const photoCanvas = document.createElement("canvas");
   const photoCtx = photoCanvas.getContext("2d");
-  // Faint ASCII of the same selfie, shown only where the photo has fallen away.
   const asciiCanvas = document.createElement("canvas");
   const asciiCtx = asciiCanvas.getContext("2d");
-  // White mask: opaque keeps the photo, punched areas open the hole.
   const maskCanvas = document.createElement("canvas");
   const maskCtx = maskCanvas.getContext("2d");
   const adultCanvas = document.createElement("canvas");
@@ -73,16 +70,19 @@ export function initTerminal() {
   let photo = null;
   let cells = [];
   let cols = 0;
-  let rows = 0;
   let particles = [];
+  let impacts = [];
+  let pile = [];
   let cssW = 0;
   let cssH = 0;
   let dpr = 1;
   let glyphPx = 24;
   let running = false;
   let lastPunch = 0;
-  let healStart = 0;
+  let healing = false;
   let maskDirty = false;
+  let lastImpactX = -999;
+  let lastImpactY = -999;
   const sprites = {};
 
   function watchFallback(img, placeholder) {
@@ -96,27 +96,21 @@ export function initTerminal() {
     }
 
     img.addEventListener("error", swap);
-
-    if (img.complete && img.naturalWidth === 0) {
-      swap();
-    }
+    if (img.complete && img.naturalWidth === 0) swap();
   }
 
   watchFallback(fallbackImg, "images/placeholder-me.svg");
 
   function particleCap() {
-    return cssW < 420 ? 150 : MAX_PARTICLES;
+    return window.innerWidth < 700 ? 150 : MAX_PARTICLES;
   }
 
   function currentGlyph() {
-    // First demo used 13px. Size against the viewport, not the terminal,
-    // because the desktop portrait column is itself narrower than 420px.
-    // 22px on a phone and 26px on desktop are about 1.7x to 2x that first size.
     return window.innerWidth < 700 ? 22 : 26;
   }
 
-  function spriteFor(char) {
-    const key = char + "@" + glyphPx;
+  function spriteFor(char, color) {
+    const key = char + "@" + color + "@" + glyphPx;
     if (sprites[key]) return sprites[key];
 
     const pad = 12;
@@ -129,11 +123,10 @@ export function initTerminal() {
     g.font = glyphPx + "px 'IBM Plex Mono', monospace";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.shadowColor = "rgba(127, 227, 255, 0.95)";
+    g.shadowColor = color;
     g.shadowBlur = 10;
-    g.fillStyle = GLYPH_COLOR;
+    g.fillStyle = color;
     g.fillText(char, size / 2, size / 2);
-    // A second pass keeps the letter core bright after the glow.
     g.shadowBlur = 0;
     g.fillText(char, size / 2, size / 2);
 
@@ -143,6 +136,8 @@ export function initTerminal() {
 
   function resize() {
     const box = stage.getBoundingClientRect();
+    if (box.width < 2 || box.height < 2) return;
+
     cssW = Math.max(1, Math.round(box.width));
     cssH = Math.max(1, Math.round(box.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -179,14 +174,16 @@ export function initTerminal() {
     maskCtx.globalCompositeOperation = "source-over";
     maskCtx.fillStyle = "#fff";
     maskCtx.fillRect(0, 0, cssW, cssH);
-    healStart = 0;
+    healing = false;
     maskDirty = false;
+    pile = new Array(Math.max(1, cols)).fill(0);
   }
 
   function buildGrid() {
     cols = Math.ceil(cssW / CELL);
-    rows = Math.ceil(cssH / CELL);
+    const rows = Math.ceil(cssH / CELL);
     cells = [];
+    pile = new Array(cols).fill(0);
 
     const sample = photo ? photoCtx.getImageData(0, 0, cssW, cssH).data : null;
 
@@ -210,7 +207,6 @@ export function initTerminal() {
         }
 
         const index = Math.min(ASCII.length - 1, Math.floor(brightness * ASCII.length));
-
         cells.push({
           x: x,
           y: y,
@@ -236,60 +232,87 @@ export function initTerminal() {
     }
   }
 
-  function punch(x, y) {
-    // Soft round brush: solid in the middle, fading out at the rim.
-    const gradient = maskCtx.createRadialGradient(x, y, BRUSH * 0.28, x, y, BRUSH);
+  function punch(x, y, radius) {
+    const gradient = maskCtx.createRadialGradient(x, y, radius * 0.28, x, y, radius);
     gradient.addColorStop(0, "rgba(0, 0, 0, 1)");
     gradient.addColorStop(0.62, "rgba(0, 0, 0, 0.88)");
     gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
     maskCtx.globalCompositeOperation = "destination-out";
     maskCtx.fillStyle = gradient;
     maskCtx.beginPath();
-    maskCtx.arc(x, y, BRUSH, 0, Math.PI * 2);
+    maskCtx.arc(x, y, radius, 0, Math.PI * 2);
     maskCtx.fill();
     maskCtx.globalCompositeOperation = "source-over";
     maskDirty = true;
-  }
-
-  function knockCells(x, y) {
-    const now = performance.now();
-    lastPunch = now;
-    healStart = 0;
-    punch(x, y);
-
-    const cap = particleCap();
-
-    for (let i = 0; i < cells.length; i++) {
-      const cell = cells[i];
-      const cx = cell.x + CELL / 2;
-      const cy = cell.y + CELL / 2;
-      if (Math.hypot(cx - x, cy - y) > BRUSH * 0.78) continue;
-
-      const wasAlive = !cell.goneAt;
-      cell.goneAt = now;
-
-      if (wasAlive && particles.length < cap) {
-        particles.push(makeParticle(cell, cx, cy, now));
-        // A second letter from some cells makes the fall read at a glance.
-        if (particles.length < cap && Math.random() < 0.55) {
-          particles.push(makeParticle(cell, cx, cy, now));
-        }
-      }
-    }
   }
 
   function makeParticle(cell, cx, cy, now) {
     const glyph = cell.char === " " ? "." : cell.char;
     return {
       char: glyph,
-      x: cx + (Math.random() - 0.5) * 6,
-      y: cy + (Math.random() - 0.5) * 6,
-      vx: (Math.random() - 0.5) * 1.15,
-      vy: 0.35 + Math.random() * 0.7,
-      rot: (Math.random() - 0.5) * 0.35,
-      vr: (Math.random() - 0.5) * 0.06,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      homeX: cx,
+      homeY: cy,
+      x: cx + (Math.random() - 0.5) * 4,
+      y: cy + (Math.random() - 0.5) * 4,
+      vx: (Math.random() - 0.5) * 1.35,
+      vy: 0.2 + Math.random() * 0.55,
+      rot: (Math.random() - 0.5) * 0.4,
+      vr: (Math.random() - 0.5) * 0.08,
       born: now,
+      settled: false,
+      settledAt: 0,
+      returning: false,
     };
+  }
+
+  function knockRing(impact, now) {
+    const cap = particleCap();
+    const reach = impact.r;
+
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      if (cell.goneAt) continue;
+      const cx = cell.x + CELL / 2;
+      const cy = cell.y + CELL / 2;
+      const dist = Math.hypot(cx - impact.x, cy - impact.y);
+      if (dist > reach) continue;
+
+      cell.goneAt = now;
+      if (particles.length < cap) {
+        particles.push(makeParticle(cell, cx, cy, now));
+        if (particles.length < cap && Math.random() < 0.45) {
+          particles.push(makeParticle(cell, cx, cy, now));
+        }
+      }
+    }
+  }
+
+  function addImpact(x, y) {
+    const now = performance.now();
+    lastPunch = now;
+    healing = false;
+    impacts.push({
+      x: x,
+      y: y,
+      r: 10,
+      max: window.innerWidth < 700 ? 64 : BRUSH,
+    });
+    punch(x, y, 12);
+    lastImpactX = x;
+    lastImpactY = y;
+  }
+
+  function stepImpacts(now) {
+    for (let i = 0; i < impacts.length; i++) {
+      const impact = impacts[i];
+      impact.r += 8;
+      punch(impact.x, impact.y, Math.min(impact.r, impact.max));
+      knockRing(impact, now);
+    }
+    impacts = impacts.filter(function (impact) {
+      return impact.r < impact.max;
+    });
   }
 
   function drawStatic() {
@@ -301,22 +324,31 @@ export function initTerminal() {
     }
   }
 
+  function beginHeal() {
+    healing = true;
+    impacts = [];
+    pile = new Array(Math.max(1, cols)).fill(0);
+    for (let i = 0; i < particles.length; i++) {
+      particles[i].returning = true;
+      particles[i].settled = false;
+    }
+  }
+
   function drawFrame(now) {
     ctx.clearRect(0, 0, cssW, cssH);
     ctx.drawImage(asciiCanvas, 0, 0);
 
-    // Heal the mask after a pause, by painting white back over it.
-    if (lastPunch && now - lastPunch > HEAL_AFTER_MS) {
-      if (!healStart) healStart = now;
-      const t = Math.min(1, (now - healStart) / HEAL_FADE_MS);
+    if (!healing) stepImpacts(now);
+
+    if (!healing && lastPunch && now - lastPunch > HEAL_AFTER_MS && !impacts.length) {
+      beginHeal();
+    }
+
+    if (healing) {
       maskCtx.globalCompositeOperation = "source-over";
-      maskCtx.fillStyle = "rgba(255, 255, 255, " + (0.08 + t * 0.18) + ")";
+      maskCtx.fillStyle = "rgba(255, 255, 255, 0.08)";
       maskCtx.fillRect(0, 0, cssW, cssH);
       maskDirty = true;
-      if (t >= 1) {
-        resetMask();
-        for (let i = 0; i < cells.length; i++) cells[i].goneAt = 0;
-      }
     }
 
     adultCtx.clearRect(0, 0, cssW, cssH);
@@ -326,20 +358,69 @@ export function initTerminal() {
     adultCtx.globalCompositeOperation = "source-over";
     ctx.drawImage(adultCanvas, 0, 0);
 
+    const floorBase = cssH - glyphPx * 0.42;
+
     particles = particles.filter(function (p) {
-      p.vy += 0.11;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vr;
+      if (p.returning) {
+        p.x += (p.homeX - p.x) * 0.14;
+        p.y += (p.homeY - p.y) * 0.14;
+        p.rot *= 0.86;
+        const sprite = spriteFor(p.char, p.color);
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.drawImage(sprite.canvas, -sprite.size / 2, -sprite.size / 2, sprite.size, sprite.size);
+        ctx.restore();
+        return Math.hypot(p.homeX - p.x, p.homeY - p.y) > 1.4;
+      }
 
-      const life = (now - p.born) / 2300;
-      const fadeNearBottom = Math.max(0, 1 - Math.max(0, p.y - cssH * 0.82) / (cssH * 0.18));
-      const alpha = Math.max(0, (1 - life) * fadeNearBottom);
-      if (alpha <= 0 || p.y > cssH + 20) return false;
+      if (!p.settled) {
+        p.vy += 0.26;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.vx *= 0.995;
 
-      const sprite = spriteFor(p.char);
+        const col = Math.max(0, Math.min(cols - 1, Math.floor(p.x / CELL)));
+        const floor = floorBase - Math.min(pile[col] || 0, glyphPx * 2.1);
+
+        if (p.y > floor) {
+          p.y = floor;
+          if (Math.abs(p.vy) > 1.1) {
+            p.vy *= -0.32;
+            p.vx *= 0.72;
+            p.vr *= 0.6;
+          } else {
+            p.vy = 0;
+            p.vx *= 0.45;
+            p.settled = true;
+            p.settledAt = now;
+            pile[col] = (pile[col] || 0) + glyphPx * 0.22;
+          }
+        }
+
+        if (p.x < 8) {
+          p.x = 8;
+          p.vx *= -0.4;
+        } else if (p.x > cssW - 8) {
+          p.x = cssW - 8;
+          p.vx *= -0.4;
+        }
+      }
+
+      let alpha = 1;
+      if (p.settled) {
+        const waited = now - p.settledAt;
+        alpha = waited < 700 ? 1 : Math.max(0, 1 - (waited - 700) / 900);
+      } else {
+        alpha = Math.max(0.35, 1 - (now - p.born) / 4200);
+      }
+      if (alpha <= 0) return false;
+
+      const sprite = spriteFor(p.char, p.color);
       ctx.save();
-      ctx.globalAlpha = Math.min(1, alpha + 0.2);
+      ctx.globalAlpha = alpha;
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.drawImage(sprite.canvas, -sprite.size / 2, -sprite.size / 2, sprite.size, sprite.size);
@@ -347,8 +428,9 @@ export function initTerminal() {
       return true;
     });
 
-    // Once the photo is whole again and the letters are gone, stop the loop.
-    if (!particles.length && !maskDirty && lastPunch && now - lastPunch > HEAL_AFTER_MS + HEAL_FADE_MS) {
+    if (healing && !particles.length) {
+      resetMask();
+      for (let i = 0; i < cells.length; i++) cells[i].goneAt = 0;
       running = false;
       drawStatic();
     }
@@ -374,23 +456,22 @@ export function initTerminal() {
     };
   }
 
-  stage.addEventListener("pointermove", function (event) {
+  function onPointer(event) {
     if (prefersReducedMotion()) return;
+    if (!cssW) resize();
     const pos = pointerPos(event);
-    knockCells(pos.x, pos.y);
+    if (Math.hypot(pos.x - lastImpactX, pos.y - lastImpactY) < 14 && impacts.length) return;
+    addImpact(pos.x, pos.y);
     startLoop();
-  });
+  }
 
-  stage.addEventListener("pointerdown", function (event) {
-    if (prefersReducedMotion()) return;
-    const pos = pointerPos(event);
-    knockCells(pos.x, pos.y);
-    startLoop();
-  });
+  stage.addEventListener("pointermove", onPointer);
+  stage.addEventListener("pointerdown", onPointer);
 
-  window.addEventListener("resize", function () {
-    resize();
-  });
+  window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(resize).observe(stage);
+  }
 
   Promise.all([
     loadImage("images/me.jpg", "images/placeholder-me.svg"),
